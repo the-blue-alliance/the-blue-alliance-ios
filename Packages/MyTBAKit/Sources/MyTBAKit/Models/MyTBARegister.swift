@@ -20,9 +20,7 @@ extension MyTBA {
     }
 
     private func registerUnregister(_ method: String) async throws -> MyTBABaseResponse {
-        guard let fid else {
-            throw MyTBAError.missingFID
-        }
+        let fid = try await fid()
         let registration = MyTBARegisterRequest(deviceUuid: uuid, mobileId: fid, name: deviceName)
         let encoded = try MyTBA.jsonEncoder.encode(registration)
         return try await callApi(method: method, bodyData: encoded)

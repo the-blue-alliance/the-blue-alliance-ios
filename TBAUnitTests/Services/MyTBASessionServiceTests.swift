@@ -147,7 +147,7 @@ struct MyTBASessionServiceTests {
 
         #expect(
             harness.callLog.entries == [
-                "push.pauseRegistration", "myTBA.unregister", "auth.signOut",
+                "push.cancelTBARegistration", "myTBA.unregister", "auth.signOut",
             ]
         )
         #expect(harness.stores.favorites.favorites.isEmpty)
@@ -181,34 +181,13 @@ struct MyTBASessionServiceTests {
         #expect(Self.unregisterCause(error) == .error(500, "Server error"))
         #expect(
             harness.callLog.entries == [
-                "push.pauseRegistration", "myTBA.unregister", "push.resumeRegistration",
+                "push.cancelTBARegistration", "myTBA.unregister", "push.registerWithTBA",
             ]
         )
         #expect(harness.reporter.errors.count == 1)
         #expect(harness.authService.signOutCallCount == 0)
         #expect(harness.stores.favorites.favorites.count == 1)
         #expect(harness.stores.subscriptions.subscriptions.count == 1)
-    }
-
-    // A missing FID doesn't prove the device was never registered, so it doesn't count
-    // as nothing to stop.
-    @Test func signOutRefusesWithoutFID() async {
-        let harness = Self.makeHarness()
-        defer { try? FileManager.default.removeItem(at: harness.directory) }
-        Self.seedStores(harness)
-        harness.myTBA.unregisterError = MyTBAError.missingFID
-
-        let error = await #expect(throws: MyTBASessionError.self) {
-            try await harness.service.signOut()
-        }
-        #expect(Self.unregisterCause(error) == .missingFID)
-        #expect(
-            harness.callLog.entries == [
-                "push.pauseRegistration", "myTBA.unregister", "push.resumeRegistration",
-            ]
-        )
-        #expect(harness.authService.signOutCallCount == 0)
-        #expect(harness.stores.favorites.favorites.count == 1)
     }
 
     /// What sign-out's `.unregister` error says went wrong with TBA, if it threw that.
@@ -226,7 +205,7 @@ struct MyTBASessionServiceTests {
         await #expect(throws: MockError.boom) {
             try await harness.service.signOut()
         }
-        #expect(harness.callLog.entries.last == "push.resumeRegistration")
+        #expect(harness.callLog.entries.last == "push.registerWithTBA")
         #expect(harness.stores.favorites.favorites.count == 1)
         #expect(harness.stores.subscriptions.subscriptions.count == 1)
     }

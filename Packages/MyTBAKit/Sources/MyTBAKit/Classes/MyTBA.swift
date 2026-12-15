@@ -2,15 +2,11 @@ import Foundation
 
 public enum MyTBAError: Error, Equatable, Sendable {
     case error(Int?, String)
-    /// Firebase hasn't provided this install's FID, so there's no device to name to TBA.
-    case missingFID
 
     public var code: Int? {
         switch self {
         case .error(let code, _):
             return code
-        case .missingFID:
-            return nil
         }
     }
 }
@@ -21,8 +17,6 @@ extension MyTBAError: LocalizedError {
         case .error(_, let message):
             // TODO: This, unlike the name says, isn't localized
             return message
-        case .missingFID:
-            return "Missing Firebase installation ID"
         }
     }
 }
@@ -33,8 +27,7 @@ public protocol MyTBAURLSession: Sendable {
 
 extension URLSession: MyTBAURLSession {}
 
-/// Main-actor on purpose: every caller already is, and it keeps the `fid` read on the
-/// thread Firebase reports the FID on, so it can't race the write.
+/// Main-actor on purpose: every caller already is.
 @MainActor
 open class MyTBA {
 
@@ -54,8 +47,8 @@ open class MyTBA {
         self.urlSession = urlSession ?? URLSession(configuration: .default)
     }
 
-    internal var fid: String? {
-        return fidProvider.fid
+    internal func fid() async throws -> String {
+        return try await fidProvider.fid()
     }
 
     internal let urlSession: MyTBAURLSession

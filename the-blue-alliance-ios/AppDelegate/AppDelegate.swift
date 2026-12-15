@@ -1,6 +1,7 @@
 import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
+import FirebaseInstallations
 import FirebaseMessaging
 import MyTBAKit
 import TBAAPI
@@ -32,7 +33,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     lazy var myTBA: any MyTBAProtocol = MyTBA(
         uuid: UIDevice.current.identifierForVendor!.uuidString,
         deviceName: UIDevice.current.name,
-        fidProvider: self,
+        fidProvider: FirebaseFIDProvider(),
         idTokenProvider: idTokenProvider
     )
     lazy var pushService: PushService = PushService(
@@ -237,11 +238,11 @@ extension AppDelegate: RemoteNotificationRegistering {
 
 // MARK: - FIDProvider
 
-// PushService tracks the FID. Reading it through the app delegate keeps MyTBA from
-// needing PushService, which itself needs MyTBA.
-extension AppDelegate: FIDProvider {
+private final class FirebaseFIDProvider: FIDProvider {
 
-    var fid: String? { pushService.fid }
+    func fid() async throws -> String {
+        try await Installations.installations().installationID()
+    }
 
 }
 

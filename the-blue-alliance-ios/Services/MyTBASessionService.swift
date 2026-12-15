@@ -115,12 +115,10 @@ final class MyTBASessionService {
 
     func signOut() async throws {
         // TBA has to forget the device before local state goes, or a signed-out phone keeps
-        // getting the old user's notifications. Nothing on the phone can stand in for it:
-        // the FID outlives FCM's unregister, and deleting the Firebase installation can leave
-        // Firebase reporting the dead FID. It has to come before Firebase sign-out, since it
-        // needs an ID token, and pausing first keeps a pending registration from re-adding
-        // the device.
-        await pushService.pauseRegistration()
+        // getting the old user's notifications. Unregistering from FCM can't stand in for it:
+        // Firebase registers the same FID again at the next launch. Unregister has to come
+        // before Firebase sign-out, since it needs an ID token.
+        await pushService.cancelTBARegistration()
 
         do {
             _ = try await myTBA.unregister()
@@ -128,16 +126,15 @@ final class MyTBASessionService {
             // Already unregistered server-side.
         } catch {
             reporter.record(error)
-            // Bailing leaves the user signed in, so register again: pausing may have stopped
-            // a registration TBA hasn't gotten yet.
-            pushService.resumeRegistration()
+            // Bailing leaves the user signed in, so the device should stay registered.
+            pushService.registerWithTBA()
             throw MyTBASessionError.unregister(error)
         }
 
         do {
             try authService.signOut()
         } catch {
-            pushService.resumeRegistration()
+            pushService.registerWithTBA()
             throw error
         }
 

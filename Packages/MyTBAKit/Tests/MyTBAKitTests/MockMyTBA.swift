@@ -4,8 +4,13 @@ import Foundation
 
 extension MockURLSession: MyTBAURLSession {}
 
+@MainActor
 final class MockFIDProvider: FIDProvider {
-    var fid: String?
+    var stubbedFID = "abc"
+
+    func fid() async throws -> String {
+        stubbedFID
+    }
 }
 
 @MainActor

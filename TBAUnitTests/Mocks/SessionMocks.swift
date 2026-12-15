@@ -76,8 +76,6 @@ final class MockPushService: PushServiceProtocol {
     let callLog: CallLog
     var error: (any Error)?
     var fid: String?
-    var isRegisteredWithFirebase = true
-    var holdsRegisterWithTBA = false
     private(set) var callCount = 0
 
     init(callLog: CallLog = CallLog()) {
@@ -96,23 +94,12 @@ final class MockPushService: PushServiceProtocol {
         return true
     }
 
-    func registerWithTBA() async throws -> MyTBABaseResponse {
+    func registerWithTBA() {
         callLog.append("push.registerWithTBA")
-        // Its own task, like PushService's, so cancelling the caller doesn't end the hold.
-        await Task {
-            while holdsRegisterWithTBA {
-                try? await Task.sleep(for: .milliseconds(10))
-            }
-        }.value
-        throw MockError.boom
     }
 
-    func pauseRegistration() async {
-        callLog.append("push.pauseRegistration")
-    }
-
-    func resumeRegistration() {
-        callLog.append("push.resumeRegistration")
+    func cancelTBARegistration() async {
+        callLog.append("push.cancelTBARegistration")
     }
 }
 
@@ -120,13 +107,11 @@ final class MockSessionMyTBA: MyTBAProtocol {
 
     let callLog: CallLog
     var unregisterError: (any Error)?
-    /// Holds `register()` open until cleared, like a request TBA is slow to answer.
-    /// Cancelling the caller ends it early with an error, as URLSession does.
+    /// Holds `register()` open until its caller is cancelled, like a request TBA never answers.
     var holdsRegister = false
     private(set) var unregisterCallCount = 0
     private(set) var registerCallCount = 0
-    private(set) var finishedRegisterCount = 0
-    private(set) var cancelledRegisterCount = 0
+    private(set) var isRegistering = false
 
     init(callLog: CallLog = CallLog()) {
         self.callLog = callLog
@@ -153,16 +138,12 @@ final class MockSessionMyTBA: MyTBAProtocol {
     }
 
     func register() async throws -> MyTBABaseResponse {
-        callLog.append("myTBA.register")
         registerCallCount += 1
-        while holdsRegister, !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(10))
+        isRegistering = true
+        defer { isRegistering = false }
+        while holdsRegister {
+            try await Task.sleep(for: .milliseconds(10))
         }
-        guard !Task.isCancelled else {
-            cancelledRegisterCount += 1
-            throw CancellationError()
-        }
-        finishedRegisterCount += 1
         return try Self.baseResponse()
     }
 

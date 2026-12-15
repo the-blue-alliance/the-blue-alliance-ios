@@ -1,4 +1,4 @@
-public protocol FIDProvider: AnyObject {
-    /// The Firebase Installation ID FCM delivers this device's notifications to.
-    var fid: String? { get }
+public protocol FIDProvider: AnyObject, Sendable {
+    /// This install's Firebase Installation ID, which FCM delivers its notifications to.
+    func fid() async throws -> String
 }

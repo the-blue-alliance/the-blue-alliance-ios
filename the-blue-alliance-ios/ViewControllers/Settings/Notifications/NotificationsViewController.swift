@@ -144,10 +144,10 @@ class NotificationsViewController: TBATableViewController {
                 }
             case .firebase:
                 let status: NotificationStatus = {
-                    if pushService.isRegisteredWithFirebase {
-                        return .valid
-                    } else {
+                    if pushService.fid == nil {
                         return .invalid("Not registered with Firebase")
+                    } else {
+                        return .valid
                     }
                 }()
                 return NotificationStatusCellViewModel(
@@ -342,14 +342,14 @@ class NotificationsViewController: TBATableViewController {
             return
         }
 
-        guard dependencies.authService.isSignedIn else {
+        guard dependencies.authService.isSignedIn, pushService.fid != nil else {
             return
         }
 
         myTBARegisterTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let response = try await self.pushService.registerWithTBA()
+                let response = try await self.myTBA.register()
                 self.myTBARegisterResponse = response
                 self.myTBARegisterError = nil
             } catch {
@@ -357,10 +357,7 @@ class NotificationsViewController: TBATableViewController {
                 self.myTBARegisterError = error
             }
             self.myTBARegisterTask = nil
-            // Leaving the screen doesn't stop the request, but the ping shouldn't follow it.
-            if !Task.isCancelled {
-                self.sendPing()
-            }
+            self.sendPing()
             self.tableView.reloadData()
         }
 
@@ -371,7 +368,7 @@ class NotificationsViewController: TBATableViewController {
         if !dependencies.authService.isSignedIn {
             return .invalid("Not signed in to myTBA. Sign in under the myTBA tab.")
         } else if pushService.fid == nil {
-            return .invalid("No Firebase installation ID.")
+            return .invalid("Not registered with Firebase.")
         } else if let myTBARegisterError = myTBARegisterError {
             return .invalid(myTBARegisterError.localizedDescription)
         } else if myTBARegisterResponse != nil {
