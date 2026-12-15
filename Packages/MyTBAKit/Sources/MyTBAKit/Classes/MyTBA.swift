@@ -27,7 +27,6 @@ public protocol MyTBAURLSession: Sendable {
 
 extension URLSession: MyTBAURLSession {}
 
-/// Main-actor on purpose: every caller already is.
 @MainActor
 open class MyTBA {
 

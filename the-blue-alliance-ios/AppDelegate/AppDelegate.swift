@@ -111,8 +111,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
-        // Swizzling also hands Firebase the token, but not necessarily before this runs,
-        // and PushService registers with Firebase as soon as it's told.
+        // Swizzling sets this too, but maybe not before PushService needs it.
         messaging.apnsToken = deviceToken
         pushService.didReceiveAPNSToken()
         registerForRemoteNotificationsCompletion?(nil)

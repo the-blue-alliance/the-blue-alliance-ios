@@ -167,8 +167,6 @@ struct MyTBASessionServiceTests {
         #expect(harness.reporter.errors.isEmpty)
     }
 
-    // TBA didn't hear from us, so the device would keep receiving the old user's pushes.
-    // Refuse, and leave everything as it was.
     @Test func signOutRefusesWhenTBACantBeTold() async {
         let harness = Self.makeHarness()
         defer { try? FileManager.default.removeItem(at: harness.directory) }
@@ -190,7 +188,6 @@ struct MyTBASessionServiceTests {
         #expect(harness.stores.subscriptions.subscriptions.count == 1)
     }
 
-    /// What sign-out's `.unregister` error says went wrong with TBA, if it threw that.
     private static func unregisterCause(_ error: MyTBASessionError?) -> MyTBAError? {
         guard case .unregister(let cause)? = error else { return nil }
         return cause as? MyTBAError

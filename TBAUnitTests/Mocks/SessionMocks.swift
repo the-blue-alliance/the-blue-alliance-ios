@@ -107,7 +107,6 @@ final class MockSessionMyTBA: MyTBAProtocol {
 
     let callLog: CallLog
     var unregisterError: (any Error)?
-    /// Holds `register()` open until its caller is cancelled, like a request TBA never answers.
     var holdsRegister = false
     private(set) var unregisterCallCount = 0
     private(set) var registerCallCount = 0

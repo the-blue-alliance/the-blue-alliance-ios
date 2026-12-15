@@ -20,7 +20,6 @@ struct MyTBAPreferencesTests {
         #expect(response.subscription.code == 200)
     }
 
-    // TBA compares it with the `device_uuid` from /register.
     @Test func preferencesSendsDeviceUUID() async throws {
         try myTBA.stub(for: "model/setPreferences")
         _ = try await myTBA.updatePreferences(

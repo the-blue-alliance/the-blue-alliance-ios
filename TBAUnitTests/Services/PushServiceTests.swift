@@ -27,14 +27,12 @@ struct PushServiceTests {
         )
     }
 
-    /// PushService reacts to sign-in and Firebase asynchronously.
     func waitUntil(_ condition: () -> Bool) async {
         for _ in 0..<200 where !condition() {
             try? await Task.sleep(for: .milliseconds(10))
         }
     }
 
-    // An upgraded install's cached FCM token keeps Firebase from registering the FID itself.
     @Test func theAPNSTokenRegistersWithFirebase() async {
         var registerCallCount = 0
         let pushService = makePushService { registerCallCount += 1 }
@@ -80,8 +78,6 @@ struct PushServiceTests {
         #expect(myTBA.registerCallCount == 1)
     }
 
-    // Registering a FID with TBA deletes the install's old FCM token, which until Firebase
-    // registers the FID is the only way pushes reach it.
     @Test func tbaRegistrationWaitsForFirebaseToRegisterTheFID() async {
         authService.isSignedIn = true
         let pushService = makePushService()
@@ -94,7 +90,6 @@ struct PushServiceTests {
         #expect(myTBA.registerCallCount == 0)
     }
 
-    // One still running could re-add the device after sign-out's unregister.
     @Test func cancelingWaitsForTheTBARegistrationToEnd() async {
         myTBA.holdsRegister = true
         let pushService = makePushService()

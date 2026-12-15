@@ -12,21 +12,15 @@ protocol RemoteNotificationRegistering: AnyObject {
 }
 
 protocol PushServiceProtocol: AnyObject {
-    /// This install's Firebase Installation ID, once FCM has confirmed it delivers to it.
-    /// TBA can't have it before then: registering it deletes the install's old FCM token,
-    /// which may be the only way pushes still reach it.
+    /// nil until FCM has registered it. TBA drops the install's old FCM token when it gets the
+    /// FID, so sending it any sooner could stop pushes.
     var fid: String? { get }
     func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?)
     @discardableResult func requestAuthorizationForNotifications() async throws -> Bool
-    /// Registers this device with TBA, retrying until it succeeds. Does nothing when signed
-    /// out or without a `fid`.
     func registerWithTBA()
-    /// Stops `registerWithTBA()` and waits for it to end, so it can't re-add the device
-    /// after sign-out removes it.
     func cancelTBARegistration() async
 }
 
-// PushService registers this install's FID with Firebase and TBA, and handles APNS messages.
 // Has to be an NSObject subclass so we can be a UNUserNotificationCenterDelegate
 class PushService: NSObject, PushServiceProtocol {
 
@@ -70,8 +64,7 @@ class PushService: NSObject, PushServiceProtocol {
         registrar.registerForRemoteNotifications(completion: completion)
     }
 
-    /// Firebase needs the APNs token to register the FID, and has to be asked: an upgraded
-    /// install has an FCM token cached, so Firebase doesn't register the FID on its own.
+    // Firebase won't register the FID on its own if the install has an FCM token cached.
     func didReceiveAPNSToken() {
         Task {
             do {
@@ -93,7 +86,6 @@ extension PushService {
         )
     }
 
-    // Both triggers (auth state, Firebase's registration) land here and either can come first.
     func registerWithTBA() {
         registerTask?.cancel()
         guard authService.isSignedIn, fid != nil else {
@@ -145,16 +137,13 @@ extension PushService {
 
 extension PushService: MessagingDelegate {
 
-    // Firebase delivers this on the main thread (-[FIRMessaging notifyDelegateOfFCMTokenAvailability]),
-    // at every launch once the FID is registered, and after each `register()`.
+    // Firebase delivers this on the main thread (-[FIRMessaging notifyDelegateOfFCMTokenAvailability]).
     func messaging(_ messaging: Messaging, didReceiveRegistration installationId: String?) {
         didReceiveRegistration(installationId)
     }
 
-    // Separate from the delegate method so tests don't need a `Messaging` instance.
     func didReceiveRegistration(_ fid: String?) {
-        // nil if `register()` beats Firebase loading a FID it registered before. Firebase
-        // calls back again once it has.
+        // nil when Firebase hasn't loaded its cached FID yet. It calls back again once it has.
         guard let fid else { return }
         self.fid = fid
         registerWithTBA()

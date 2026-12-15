@@ -5,7 +5,6 @@ public struct MyTBARegisterRequest: Codable, Sendable {
     var mobileId: String
     var name: String
     internal var operatingSystem: String = "ios"
-    // The app registers with FCM by Firebase Installation ID, so `mobileId` is always a FID
     internal var mobileIdType: String = "fid"
 }
 
