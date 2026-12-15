@@ -25,8 +25,6 @@ extension MyTBA {
         notifications: [NotificationType]
     ) async throws -> MyTBAPreferencesMessageResponse {
         let preferences = MyTBAPreferences(
-            // Matches the `device_uuid` we register with, so TBA skips telling this device
-            // about its own change.
             deviceKey: uuid,
             favorite: favorite,
             modelKey: modelKey,
