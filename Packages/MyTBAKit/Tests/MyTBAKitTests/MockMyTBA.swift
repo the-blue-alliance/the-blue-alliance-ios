@@ -4,8 +4,13 @@ import Foundation
 
 extension MockURLSession: MyTBAURLSession {}
 
-final class MockFCMTokenProvider: FCMTokenProvider {
-    var fcmToken: String?
+@MainActor
+final class MockFIDProvider: FIDProvider {
+    var stubbedFID = "abc"
+
+    func fid() async throws -> String {
+        stubbedFID
+    }
 }
 
 @MainActor
@@ -30,14 +35,14 @@ struct MissingFixture: Error {
 final class MockMyTBA: MyTBA {
 
     let session = MockURLSession()
-    let fcmTokenProvider = MockFCMTokenProvider()
+    let fidProvider = MockFIDProvider()
     let idTokenProvider = MockIDTokenProvider()
 
     init() {
         super.init(
             uuid: "abcd123",
             deviceName: "MyTBATesting",
-            fcmTokenProvider: fcmTokenProvider,
+            fidProvider: fidProvider,
             idTokenProvider: idTokenProvider,
             urlSession: session
         )

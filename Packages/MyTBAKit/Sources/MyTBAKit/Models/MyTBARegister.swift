@@ -5,6 +5,7 @@ public struct MyTBARegisterRequest: Codable, Sendable {
     var mobileId: String
     var name: String
     internal var operatingSystem: String = "ios"
+    internal var mobileIdType: String = "fid"
 }
 
 extension MyTBA {
@@ -18,10 +19,8 @@ extension MyTBA {
     }
 
     private func registerUnregister(_ method: String) async throws -> MyTBABaseResponse {
-        guard let token = fcmToken else {
-            throw MyTBAError.missingFCMToken
-        }
-        let registration = MyTBARegisterRequest(deviceUuid: uuid, mobileId: token, name: deviceName)
+        let fid = try await fid()
+        let registration = MyTBARegisterRequest(deviceUuid: uuid, mobileId: fid, name: deviceName)
         let encoded = try MyTBA.jsonEncoder.encode(registration)
         return try await callApi(method: method, bodyData: encoded)
     }

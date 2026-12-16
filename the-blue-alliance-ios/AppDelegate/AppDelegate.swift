@@ -1,6 +1,7 @@
 import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
+import FirebaseInstallations
 import FirebaseMessaging
 import MyTBAKit
 import TBAAPI
@@ -32,7 +33,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     lazy var myTBA: any MyTBAProtocol = MyTBA(
         uuid: UIDevice.current.identifierForVendor!.uuidString,
         deviceName: UIDevice.current.name,
-        fcmTokenProvider: messaging,
+        fidProvider: FirebaseFIDProvider(),
         idTokenProvider: idTokenProvider
     )
     lazy var pushService: PushService = PushService(
@@ -110,6 +111,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
+        pushService.didReceiveAPNSToken()
         registerForRemoteNotificationsCompletion?(nil)
     }
 
@@ -203,11 +205,7 @@ extension AppDelegate {
 
 // MARK: - AppServicesProviding
 
-extension AppDelegate: AppServicesProviding {
-
-    var fcmTokenProvider: any FCMTokenProvider { messaging }
-
-}
+extension AppDelegate: AppServicesProviding {}
 
 private extension AppDelegate {
 
@@ -235,9 +233,15 @@ extension AppDelegate: RemoteNotificationRegistering {
 
 }
 
-// MARK: - FCMTokenProvider conformance for Firebase Messaging
+// MARK: - FIDProvider
 
-extension Messaging: @retroactive FCMTokenProvider {}
+private final class FirebaseFIDProvider: FIDProvider {
+
+    func fid() async throws -> String {
+        try await Installations.installations().installationID()
+    }
+
+}
 
 // MARK: - IDTokenProvider
 

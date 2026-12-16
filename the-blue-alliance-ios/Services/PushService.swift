@@ -12,14 +12,15 @@ protocol RemoteNotificationRegistering: AnyObject {
 }
 
 protocol PushServiceProtocol: AnyObject {
+    /// nil until FCM has registered it. TBA drops the install's old FCM token when it gets the
+    /// FID, so sending it any sooner could stop pushes.
+    var fid: String? { get }
     func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?)
     @discardableResult func requestAuthorizationForNotifications() async throws -> Bool
-    /// Invalidates this device's FCM token so pushes to it fail at Firebase.
-    /// Needs no TBA auth, which is what makes sign-out safe to finish offline.
-    func deletePushToken() async throws
+    func registerWithTBA()
+    func cancelTBARegistration() async
 }
 
-// PushService handles registering push notification tokens with TBA and handling APNS messages
 // Has to be an NSObject subclass so we can be a UNUserNotificationCenterDelegate
 class PushService: NSObject, PushServiceProtocol {
 
@@ -27,7 +28,10 @@ class PushService: NSObject, PushServiceProtocol {
     private let authService: any AuthServiceProtocol
     private let myTBA: any MyTBAProtocol
     private let registrar: any RemoteNotificationRegistering
+    private let registerWithFirebase: () async throws -> Void
     weak var router: (any PushNotificationRouting)?
+
+    private(set) var fid: String?
 
     private var registerTask: Task<Void, Never>?
     private var signInObservation: Task<Void, Never>?
@@ -36,12 +40,16 @@ class PushService: NSObject, PushServiceProtocol {
         reporter: any Reporter,
         authService: any AuthServiceProtocol,
         myTBA: any MyTBAProtocol,
-        registrar: any RemoteNotificationRegistering
+        registrar: any RemoteNotificationRegistering,
+        registerWithFirebase: @escaping () async throws -> Void = {
+            try await Messaging.messaging().register()
+        }
     ) {
         self.reporter = reporter
         self.authService = authService
         self.myTBA = myTBA
         self.registrar = registrar
+        self.registerWithFirebase = registerWithFirebase
 
         super.init()
 
@@ -52,11 +60,35 @@ class PushService: NSObject, PushServiceProtocol {
         signInObservation?.cancel()
     }
 
-    // Both triggers (auth state, FCM token) land here and either can come first.
-    // Restarting an in-flight attempt is deliberate: a refreshed token must win.
-    fileprivate func registerPushToken() {
+    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {
+        registrar.registerForRemoteNotifications(completion: completion)
+    }
+
+    // Firebase won't register the FID on its own if the install has an FCM token cached.
+    func didReceiveAPNSToken() {
+        Task {
+            do {
+                try await registerWithFirebase()
+            } catch {
+                reporter.record(error)
+            }
+        }
+    }
+
+}
+
+extension PushService {
+
+    @discardableResult
+    func requestAuthorizationForNotifications() async throws -> Bool {
+        return try await UNUserNotificationCenter.current().requestAuthorization(
+            options: [.alert, .badge, .sound]
+        )
+    }
+
+    func registerWithTBA() {
         registerTask?.cancel()
-        guard authService.isSignedIn else {
+        guard authService.isSignedIn, fid != nil else {
             return
         }
         registerTask = Task { [weak self] in
@@ -74,28 +106,9 @@ class PushService: NSObject, PushServiceProtocol {
         }
     }
 
-    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {
-        registrar.registerForRemoteNotifications(completion: completion)
-    }
-
-}
-
-extension PushService {
-
-    @discardableResult
-    func requestAuthorizationForNotifications() async throws -> Bool {
-        return try await UNUserNotificationCenter.current().requestAuthorization(
-            options: [.alert, .badge, .sound]
-        )
-    }
-
-    func deletePushToken() async throws {
-        // No token means this device was never registered, so there's nothing
-        // to stop - and nothing for Firebase to delete.
-        guard Messaging.messaging().fcmToken != nil else {
-            return
-        }
-        try await Messaging.messaging().deleteToken()
+    func cancelTBARegistration() async {
+        registerTask?.cancel()
+        await registerTask?.value
     }
 
 }
@@ -112,7 +125,7 @@ extension PushService {
                 guard isSignedIn != wasSignedIn else { continue }
                 wasSignedIn = isSignedIn
                 if isSignedIn {
-                    registerPushToken()
+                    registerWithTBA()
                 } else {
                     registerTask?.cancel()
                 }
@@ -125,8 +138,15 @@ extension PushService {
 extension PushService: MessagingDelegate {
 
     // Firebase delivers this on the main thread (-[FIRMessaging notifyDelegateOfFCMTokenAvailability]).
-    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        registerPushToken()
+    func messaging(_ messaging: Messaging, didReceiveRegistration installationId: String?) {
+        didReceiveRegistration(installationId)
+    }
+
+    func didReceiveRegistration(_ fid: String?) {
+        // nil when Firebase hasn't loaded its cached FID yet. It calls back again once it has.
+        guard let fid else { return }
+        self.fid = fid
+        registerWithTBA()
     }
 
 }

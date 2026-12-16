@@ -2,15 +2,11 @@ import Foundation
 
 public enum MyTBAError: Error, Equatable, Sendable {
     case error(Int?, String)
-    /// No FCM token, so this device was never registered and can't be.
-    case missingFCMToken
 
     public var code: Int? {
         switch self {
         case .error(let code, _):
             return code
-        case .missingFCMToken:
-            return nil
         }
     }
 }
@@ -21,8 +17,6 @@ extension MyTBAError: LocalizedError {
         case .error(_, let message):
             // TODO: This, unlike the name says, isn't localized
             return message
-        case .missingFCMToken:
-            return "Missing FCM token"
         }
     }
 }
@@ -33,8 +27,6 @@ public protocol MyTBAURLSession: Sendable {
 
 extension URLSession: MyTBAURLSession {}
 
-/// Main-actor on purpose: every caller already is, and it keeps the `Messaging.fcmToken`
-/// read on the thread Firebase delivers on - that getter reads an unsynchronized ivar.
 @MainActor
 open class MyTBA {
 
@@ -43,25 +35,25 @@ open class MyTBA {
     public init(
         uuid: String,
         deviceName: String,
-        fcmTokenProvider: FCMTokenProvider,
+        fidProvider: FIDProvider,
         idTokenProvider: IDTokenProvider,
         urlSession: MyTBAURLSession? = nil
     ) {
         self.uuid = uuid
         self.deviceName = deviceName
-        self.fcmTokenProvider = fcmTokenProvider
+        self.fidProvider = fidProvider
         self.idTokenProvider = idTokenProvider
         self.urlSession = urlSession ?? URLSession(configuration: .default)
     }
 
-    internal var fcmToken: String? {
-        return fcmTokenProvider.fcmToken
+    internal func fid() async throws -> String {
+        return try await fidProvider.fid()
     }
 
     internal let urlSession: MyTBAURLSession
     internal let uuid: String
     internal let deviceName: String
-    private let fcmTokenProvider: FCMTokenProvider
+    private let fidProvider: FIDProvider
     private let idTokenProvider: IDTokenProvider
 
     static var jsonEncoder: JSONEncoder {

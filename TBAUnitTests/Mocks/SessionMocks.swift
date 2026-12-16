@@ -75,15 +75,16 @@ final class MockPushService: PushServiceProtocol {
 
     let callLog: CallLog
     var error: (any Error)?
-    var deleteTokenError: (any Error)?
+    var fid: String?
     private(set) var callCount = 0
-    private(set) var deleteTokenCallCount = 0
 
     init(callLog: CallLog = CallLog()) {
         self.callLog = callLog
     }
 
-    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {}
+    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {
+        callLog.append("push.registerForRemoteNotifications")
+    }
 
     @discardableResult
     func requestAuthorizationForNotifications() async throws -> Bool {
@@ -95,12 +96,12 @@ final class MockPushService: PushServiceProtocol {
         return true
     }
 
-    func deletePushToken() async throws {
-        callLog.append("push.deleteToken")
-        deleteTokenCallCount += 1
-        if let deleteTokenError {
-            throw deleteTokenError
-        }
+    func registerWithTBA() {
+        callLog.append("push.registerWithTBA")
+    }
+
+    func cancelTBARegistration() async {
+        callLog.append("push.cancelTBARegistration")
     }
 }
 
@@ -108,7 +109,10 @@ final class MockSessionMyTBA: MyTBAProtocol {
 
     let callLog: CallLog
     var unregisterError: (any Error)?
+    var holdsRegister = false
     private(set) var unregisterCallCount = 0
+    private(set) var registerCallCount = 0
+    private(set) var isRegistering = false
 
     init(callLog: CallLog = CallLog()) {
         self.callLog = callLog
@@ -135,6 +139,12 @@ final class MockSessionMyTBA: MyTBAProtocol {
     }
 
     func register() async throws -> MyTBABaseResponse {
+        registerCallCount += 1
+        isRegistering = true
+        defer { isRegistering = false }
+        while holdsRegister {
+            try await Task.sleep(for: .milliseconds(10))
+        }
         return try Self.baseResponse()
     }
 

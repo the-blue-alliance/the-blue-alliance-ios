@@ -7,7 +7,7 @@ import UIKit
 enum MyTBASessionError: LocalizedError {
     case signIn(any Error)
     case pushAuthorization(any Error)
-    case offline
+    case unregister(any Error)
 
     var errorDescription: String? {
         switch self {
@@ -15,8 +15,8 @@ enum MyTBASessionError: LocalizedError {
             return error.localizedDescription
         case .pushAuthorization(let error):
             return error.localizedDescription
-        case .offline:
-            return "Sign out needs a connection so this device stops receiving notifications."
+        case .unregister(let error):
+            return "Couldn't turn off this device's notifications: \(error.localizedDescription)"
         }
     }
 }
@@ -101,6 +101,10 @@ final class MyTBASessionService {
         } catch {
             throw MyTBASessionError.signIn(error)
         }
+        // Firebase doesn't retry a registration that failed at launch.
+        if pushService.fid == nil {
+            pushService.registerForRemoteNotifications(nil)
+        }
         // Not awaited, so it doesn't wait on the notification prompt below.
         Task { try? await refresh() }
 
@@ -114,39 +118,26 @@ final class MyTBASessionService {
     }
 
     func signOut() async throws {
-        // Two independent ways to stop pushes: TBA forgetting the device, or FCM
-        // invalidating its token. Either is enough; at least one has to reach a
-        // server before local state goes, or a signed-out phone keeps getting
-        // the old user's notifications. Unregister has to go first, for two
-        // reasons: it needs an ID token, so it can't follow Firebase sign-out,
-        // and it needs the FCM token, which deleteToken drops from Firebase's
-        // local cache before it even reaches the network.
-        var stoppedPushes = false
+        // Unregister needs an ID token, so it goes before Firebase sign-out. If it fails, so does
+        // signing out: nothing else stops this phone getting the old user's notifications.
+        await pushService.cancelTBARegistration()
+
         do {
             _ = try await myTBA.unregister()
-            stoppedPushes = true
         } catch let error as MyTBAError where error.code == 404 {
             // Already unregistered server-side.
-            stoppedPushes = true
-        } catch MyTBAError.missingFCMToken {
-            // Never registered, so there's nothing to stop.
-            stoppedPushes = true
         } catch {
             reporter.record(error)
-        }
-        do {
-            try await pushService.deletePushToken()
-            stoppedPushes = true
-        } catch {
-            reporter.record(error)
-        }
-        // Safe to bail here: FCM already dropped its cached token, so it fetches
-        // a fresh one, and PushService re-registers it since we're still signed in.
-        guard stoppedPushes else {
-            throw MyTBASessionError.offline
+            pushService.registerWithTBA()
+            throw MyTBASessionError.unregister(error)
         }
 
-        try authService.signOut()
+        do {
+            try authService.signOut()
+        } catch {
+            pushService.registerWithTBA()
+            throw error
+        }
 
         // After sign-out succeeds, so a failure can't strand us signed in with
         // the cached data already gone.

@@ -9,7 +9,6 @@ struct MyTBAErrorTests {
     @Test func code() {
         #expect(MyTBAError.error(nil, "").code == nil)
         #expect(MyTBAError.error(210, "").code == 210)
-        #expect(MyTBAError.missingFCMToken.code == nil)
     }
 
     @Test func errorMessage() {
@@ -25,17 +24,14 @@ struct MyTBATests {
     let myTBA = MockMyTBA()
 
     @Test func initStoresIdentity() {
-        let fcmTokenProvider = MockFCMTokenProvider()
-        fcmTokenProvider.fcmToken = "abc"
         let subject = MyTBA(
             uuid: "abcd123",
             deviceName: "My Device",
-            fcmTokenProvider: fcmTokenProvider,
+            fidProvider: MockFIDProvider(),
             idTokenProvider: MockIDTokenProvider()
         )
         #expect(subject.uuid == "abcd123")
         #expect(subject.deviceName == "My Device")
-        #expect(subject.fcmToken == "abc")
     }
 
     @Test func noBearerWhenSignedOut() async throws {
