@@ -7,18 +7,22 @@ one of the notification types we currently support.
 
 ## Sending a payload to the Simulator
 
-Either drag-and-drop the `.apns` file onto a running iOS Simulator window,
-or push from the command line:
+Run the app on a simulator, then push from the command line:
 
 ```sh
-xcrun simctl push booted com.the-blue-alliance.tba \
-  scripts/notifications/match_score_team_scoped.apns
+xcrun simctl push booted scripts/notifications/match_score_team_scoped.apns
 ```
 
 `booted` targets whichever simulator is currently running; replace with a
 specific UDID from `xcrun simctl list devices` if you need to disambiguate.
-The bundle identifier is fixed (`com.the-blue-alliance.tba`) and is also
-embedded in each file's `Simulator Target Bundle` key.
+Each file names the app in its `Simulator Target Bundle` key, so there's no
+need to pass a bundle identifier.
+
+Dragging an `.apns` file onto the simulator no longer sends it. Xcode 27
+replaced the Simulator app with Device Hub, which doesn't support that.
+
+If no banner appears, check that the app has notification permission. It asks
+when you sign in to myTBA.
 
 ## Notification types covered
 
@@ -71,8 +75,8 @@ The iOS Simulator does **not** deliver `content-available`-only pushes —
 it treats them as visible notifications with no display content and
 discards them before they reach `application(_:didReceiveRemoteNotification:)`.
 This applies to both `xcrun simctl push` and real FCM pushes routed to a
-simulator. Dragging `update_favorites.apns` onto the Simulator will
-appear to do nothing; that's expected.
+simulator. Pushing `update_favorites.apns` to a simulator will appear to do
+nothing; that's expected.
 
 To exercise the silent path end-to-end:
 
