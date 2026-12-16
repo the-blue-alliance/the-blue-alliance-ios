@@ -68,7 +68,8 @@ extension Refreshable {
         }
     }
 
-    /// Spins the refresh control and scrolls it into view.
+    /// Spins the refresh control, and scrolls it into view only when the list is empty so a
+    /// refresh doesn't push rows that are already showing.
     ///
     /// UIKit ignores `beginRefreshing()` while the scroll view is offscreen, and refreshes
     /// start from `viewWillAppear` - before the view is in a window. `viewDidAppear` calls
@@ -78,11 +79,13 @@ extension Refreshable {
             return
         }
 
-        let refreshControlHeight = refreshControl?.frame.size.height ?? 0
-        refreshView.setContentOffset(
-            CGPoint(x: 0, y: -refreshControlHeight),
-            animated: true
-        )
+        if isDataSourceEmpty {
+            let refreshControlHeight = refreshControl?.frame.size.height ?? 0
+            refreshView.setContentOffset(
+                CGPoint(x: 0, y: -refreshControlHeight),
+                animated: true
+            )
+        }
         refreshControl?.beginRefreshing()
     }
 
