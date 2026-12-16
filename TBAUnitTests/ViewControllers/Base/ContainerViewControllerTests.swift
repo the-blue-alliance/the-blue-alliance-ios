@@ -103,4 +103,21 @@ struct ContainerViewControllerTests {
         #expect(navigationItem.rightBarButtonItems == [containerItem, tabItem])
     }
 
+    @Test func onlyEventsAndTeamsHaveAFavoriteStar() {
+        let dependencies = Dependencies.mock()
+        (dependencies.authService as! MockAuthService).isSignedIn = true
+        let screens: [(container: ContainerViewController, hasStar: Bool)] = [
+            (EventViewController(eventKey: "2026casj", dependencies: dependencies), true),
+            (TeamViewController(teamKey: "frc2337", year: 2026, dependencies: dependencies), true),
+            (MatchViewController(matchKey: "2026casj_qm1", dependencies: dependencies), false),
+        ]
+        for screen in screens {
+            screen.container.loadViewIfNeeded()
+            screen.container.updatePropertiesIfNeeded()
+
+            let items = screen.container.navigationItem.rightBarButtonItems ?? []
+            #expect(items.isEmpty != screen.hasStar)
+        }
+    }
+
 }

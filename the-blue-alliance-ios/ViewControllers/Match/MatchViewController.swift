@@ -1,4 +1,3 @@
-import MyTBAKit
 import Photos
 import TBAAPI
 import UIKit
@@ -23,7 +22,7 @@ enum MatchState {
     }
 }
 
-class MatchViewController: MyTBAContainerViewController {
+class MatchViewController: ContainerViewController {
 
     private var state: MatchState
     private let teamKey: String?
@@ -71,7 +70,6 @@ class MatchViewController: MyTBAContainerViewController {
 
         let navTitle = state.match?.friendlyName(playoffType: nil) ?? state.key
         super.init(
-            subscribableModel: MatchSubscribable(modelKey: state.key),
             viewControllers: [infoViewController, breakdownViewController],
             navigationTitle: navTitle,
             navigationSubtitle: nil,
@@ -121,11 +119,6 @@ class MatchViewController: MyTBAContainerViewController {
         }
     }
 
-}
-
-private struct MatchSubscribable: MyTBASubscribable {
-    let modelKey: String
-    var modelType: MyTBAModelType { .match }
 }
 
 extension MatchViewController: MatchSummaryViewDelegate {
