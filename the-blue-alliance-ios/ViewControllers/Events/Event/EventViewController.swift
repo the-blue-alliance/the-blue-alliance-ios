@@ -137,7 +137,7 @@ private struct EventSubscribable: MyTBASubscribable {
     static var notificationTypes: [NotificationType] {
         [
             .upcomingMatch, .matchScore, .levelStarting, .allianceSelection, .awards,
-            .scheduleUpdated, .finalResults,
+            .scheduleUpdated, .matchVideo,
         ]
     }
 }

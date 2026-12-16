@@ -190,6 +190,8 @@ class MyTBAPreferenceViewController: TBATableViewController,
     }
 
     func save() {
+        // A saved type with no switch can't be turned off, and would keep the subscription alive.
+        let notifications = self.notifications.filter(notificationTypes.contains)
         isSaving = true
         preferencesTask = Task { [weak self] in
             guard let self else { return }
@@ -198,7 +200,7 @@ class MyTBAPreferenceViewController: TBATableViewController,
                     modelKey: self.subscribableModel.modelKey,
                     modelType: self.subscribableModel.modelType,
                     favorite: self.isFavorite,
-                    notifications: self.notifications
+                    notifications: notifications
                 )
                 if response.favorite.code < 500 {
                     if self.isFavorite {
@@ -213,14 +215,14 @@ class MyTBAPreferenceViewController: TBATableViewController,
                     }
                 }
                 if response.subscription.code < 500 {
-                    if self.notifications.isEmpty {
+                    if notifications.isEmpty {
                         self.subscriptionsStore.remove(self.subscribableModel)
                     } else {
                         self.subscriptionsStore.upsert(
                             MyTBASubscription(
                                 modelKey: self.subscribableModel.modelKey,
                                 modelType: self.subscribableModel.modelType,
-                                notifications: self.notifications
+                                notifications: notifications
                             )
                         )
                     }

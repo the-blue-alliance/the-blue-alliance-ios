@@ -326,7 +326,7 @@ private struct TeamSubscribable: MyTBASubscribable {
     let modelKey: String
     var modelType: MyTBAModelType { .team }
     static var notificationTypes: [NotificationType] {
-        [.upcomingMatch, .matchScore, .allianceSelection, .awards, .mediaPosted]
+        [.upcomingMatch, .matchScore, .allianceSelection, .awards, .matchVideo]
     }
 }
 
