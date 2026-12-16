@@ -118,7 +118,23 @@ final class MyTBASessionService {
         guard authService.isSignedIn else { return }
         let subscriptions = try await myTBA.fetchSubscriptions()
         guard authService.isSignedIn else { return }
-        myTBAStores.subscriptions.replaceAll(with: subscriptions)
+        myTBAStores.subscriptions.replaceAll(with: Self.removingUnsentTypes(subscriptions))
+    }
+
+    // TBA can return saved types it never sends. They have no switch, so nobody could turn them off.
+    private static func removingUnsentTypes(
+        _ subscriptions: [MyTBASubscription]
+    ) -> [MyTBASubscription] {
+        subscriptions.compactMap { subscription in
+            let sentTypes = subscription.modelType.notificationTypes
+            let notifications = subscription.notifications.filter(sentTypes.contains)
+            guard !notifications.isEmpty else { return nil }
+            return MyTBASubscription(
+                modelKey: subscription.modelKey,
+                modelType: subscription.modelType,
+                notifications: notifications
+            )
+        }
     }
 
     func signIn(

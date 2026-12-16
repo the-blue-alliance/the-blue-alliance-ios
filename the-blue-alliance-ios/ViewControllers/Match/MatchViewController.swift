@@ -126,9 +126,6 @@ class MatchViewController: MyTBAContainerViewController {
 private struct MatchSubscribable: MyTBASubscribable {
     let modelKey: String
     var modelType: MyTBAModelType { .match }
-    static var notificationTypes: [NotificationType] {
-        [.upcomingMatch, .matchScore, .matchVideo]
-    }
 }
 
 extension MatchViewController: MatchSummaryViewDelegate {

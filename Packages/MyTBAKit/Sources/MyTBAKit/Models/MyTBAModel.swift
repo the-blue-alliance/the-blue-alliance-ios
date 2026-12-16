@@ -10,6 +10,23 @@ public enum MyTBAModelType: Int, Codable, Sendable {
     case districtTeam
     case award
     case media
+
+    // Must match the ENABLED_*_NOTIFICATIONS sets in TBA's notification_type.py.
+    public var notificationTypes: [NotificationType] {
+        switch self {
+        case .event:
+            return [
+                .upcomingMatch, .matchScore, .levelStarting, .allianceSelection, .awards,
+                .scheduleUpdated, .matchVideo,
+            ]
+        case .team:
+            return [.upcomingMatch, .matchScore, .allianceSelection, .awards, .matchVideo]
+        case .match:
+            return [.upcomingMatch, .matchScore, .matchVideo]
+        case .eventTeam, .district, .districtTeam, .award, .media:
+            return []
+        }
+    }
 }
 
 public protocol MyTBAResponse: Codable, Sendable {}

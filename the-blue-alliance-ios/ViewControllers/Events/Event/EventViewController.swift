@@ -134,12 +134,6 @@ class EventViewController: MyTBAContainerViewController {
 private struct EventSubscribable: MyTBASubscribable {
     let modelKey: String
     var modelType: MyTBAModelType { .event }
-    static var notificationTypes: [NotificationType] {
-        [
-            .upcomingMatch, .matchScore, .levelStarting, .allianceSelection, .awards,
-            .scheduleUpdated, .finalResults,
-        ]
-    }
 }
 
 extension EventViewController: EventInfoViewControllerDelegate {

@@ -8,10 +8,9 @@ class MyTBAPreferenceViewController: TBATableViewController,
 
     var subscribableModel: any MyTBASubscribable
 
-    lazy var notificationTypes: [NotificationType] = {
-        let subscribableModelClass = type(of: subscribableModel)
-        return subscribableModelClass.notificationTypes
-    }()
+    private var notificationTypes: [NotificationType] {
+        subscribableModel.modelType.notificationTypes
+    }
 
     private(set) var isFavoriteInitially: Bool
     var isFavorite: Bool {
