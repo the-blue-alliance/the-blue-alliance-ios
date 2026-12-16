@@ -29,6 +29,8 @@ final class MockTBAAPI: TBAAPIProtocol {
     var teamsByKey: [TeamKey: Team] = [:]
     var eventsByKey: [EventKey: Event] = [:]
     var teamEventsByYear: [Int: [Event]] = [:]
+    var districtsByTeamKey: [TeamKey: [District]] = [:]
+    var rankingsByDistrictKey: [String: [DistrictRanking]] = [:]
     /// Latency applied to every stubbed endpoint, so tests can interleave work
     /// with in-flight requests the way the network does.
     var latency: Duration = .zero
@@ -65,6 +67,9 @@ final class MockTBAAPI: TBAAPIProtocol {
         try await stub(teamsByKey[teamKey])
     }
     func teamYearsParticipated(key teamKey: TeamKey) async throws -> [Int] { throw Unstubbed() }
+    func teamDistricts(key teamKey: TeamKey) async throws -> [District] {
+        try await stub(districtsByTeamKey[teamKey])
+    }
     func teamEventsByYear(key teamKey: TeamKey, year: Int) async throws -> [Event] {
         try await stub(teamEventsByYear[year])
     }
@@ -109,7 +114,7 @@ final class MockTBAAPI: TBAAPIProtocol {
         throw Unstubbed()
     }
     func districtRankings(key districtKey: String) async throws -> [DistrictRanking]? {
-        throw Unstubbed()
+        try await stub(rankingsByDistrictKey[districtKey])
     }
 
 }

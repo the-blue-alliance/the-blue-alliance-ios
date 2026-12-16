@@ -2,21 +2,38 @@ import Foundation
 import TBAAPI
 import UIKit
 
+protocol TeamInfoViewControllerDelegate: AnyObject {
+    func districtRankingSelected(_ ranking: DistrictRanking, district: District)
+}
+
 nonisolated private enum TeamInfoSection: Int {
     case info
-    case link
+    case district
 }
 
 nonisolated private enum TeamInfoItem {
     case location
     case rookieYear
     case sponsors
-    case website
+    case districtRanking
 }
 
 class TeamInfoViewController: TBATableViewController, Refreshable {
 
+    weak var delegate: (any TeamInfoViewControllerDelegate)?
+
     private var state: TeamState
+    var year: Int? {
+        didSet {
+            if oldValue == year { return }
+            district = nil
+            districtRanking = nil
+            updateTeamInfo()
+            refresh()
+        }
+    }
+    private var district: District?
+    private var districtRanking: DistrictRanking?
 
     private lazy var dataSource: TableViewDataSource<TeamInfoSection, TeamInfoItem> =
         makeDataSource()
@@ -25,16 +42,17 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    convenience init(teamKey: String, dependencies: Dependencies) {
-        self.init(state: .key(teamKey), dependencies: dependencies)
+    convenience init(teamKey: String, year: Int?, dependencies: Dependencies) {
+        self.init(state: .key(teamKey), year: year, dependencies: dependencies)
     }
 
-    convenience init(team: Team, dependencies: Dependencies) {
-        self.init(state: .team(team), dependencies: dependencies)
+    convenience init(team: Team, year: Int?, dependencies: Dependencies) {
+        self.init(state: .team(team), year: year, dependencies: dependencies)
     }
 
-    private init(state: TeamState, dependencies: Dependencies) {
+    private init(state: TeamState, year: Int?, dependencies: Dependencies) {
         self.state = state
+        self.year = year
 
         super.init(style: .grouped, dependencies: dependencies)
     }
@@ -70,10 +88,8 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
                     return self.tableView(tableView, rookieYearCellForRowAt: indexPath)
                 case .sponsors:
                     return self.tableView(tableView, sponsorCellForRowAt: indexPath)
-                case .website:
-                    let cell = self.tableView(tableView, linkCellForRowAt: indexPath)
-                    cell.textLabel?.text = "View team's website"
-                    return cell
+                case .districtRanking:
+                    return self.tableView(tableView, districtRankingCellForRowAt: indexPath)
                 }
             }
         )
@@ -103,10 +119,10 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             snapshot.appendItems(infoItems, toSection: .info)
         }
 
-        // Links
-        if team.hasWebsite {
-            snapshot.appendSections([.link])
-            snapshot.appendItems([.website], toSection: .link)
+        // District
+        if district != nil, districtRanking != nil {
+            snapshot.appendSections([.district])
+            snapshot.appendItems([.districtRanking], toSection: .district)
         }
 
         dataSource.applySnapshotUsingReloadData(snapshot)
@@ -144,6 +160,22 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         return cell
     }
 
+    private func tableView(
+        _ tableView: UITableView,
+        districtRankingCellForRowAt indexPath: IndexPath
+    ) -> UITableViewCell {
+        let cell =
+            tableView.dequeueReusableCell(indexPath: indexPath) as ReverseSubtitleTableViewCell
+        cell.titleLabel?.text = district.map { "\($0.displayName) District" }
+        if let districtRanking {
+            cell.subtitleLabel?.text =
+                "Rank \(districtRanking.rank) · \(districtRanking.pointTotal) Points"
+        }
+        cell.accessoryType = .disclosureIndicator
+        cell.selectionStyle = .default
+        return cell
+    }
+
     private func tableView(_ tableView: UITableView, sponsorCellForRowAt indexPath: IndexPath)
         -> UITableViewCell
     {
@@ -165,14 +197,6 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         return cell
     }
 
-    private func tableView(_ tableView: UITableView, linkCellForRowAt indexPath: IndexPath)
-        -> UITableViewCell
-    {
-        let cell = tableView.dequeueReusableCell(indexPath: indexPath) as BasicTableViewCell
-        cell.accessoryType = .disclosureIndicator
-        return cell
-    }
-
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
 
@@ -180,19 +204,16 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             return
         }
 
-        var urlString: String?
         switch item {
         case .sponsors:
             sponsorsExpanded = true
             reloadSponsors()
-        case .website:
-            urlString = state.team?.website
+        case .districtRanking:
+            if let districtRanking, let district {
+                delegate?.districtRankingSelected(districtRanking, district: district)
+            }
         default:
             break
-        }
-
-        if let urlString, let url = URL(string: urlString), urlOpener.canOpenURL(url) {
-            urlOpener.open(url)
         }
     }
 
@@ -203,8 +224,27 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
     func refresh() {
         runRefresh { [weak self] in
             guard let self else { return }
-            self.state = .team(try await self.api.team(key: self.state.key))
+            // Task handles instead of async let, see #996.
+            let teamHandle = Task { try await self.api.team(key: self.state.key) }
+            let districtHandle = Task { await self.loadDistrictRanking() }
+
+            self.state = .team(try await teamHandle.value)
+            await districtHandle.value
             self.updateTeamInfo()
         }
+    }
+
+    private func loadDistrictRanking() async {
+        guard let year else { return }
+        let districts = try? await api.teamDistricts(key: state.key)
+        guard let district = districts?.first(where: { $0.year == year }) else { return }
+        let rankings = try? await api.districtRankings(key: district.key)
+        // Rankings list every district team before its first event, at 0 points.
+        guard self.year == year,
+            let ranking = rankings?.first(where: { $0.teamKey == state.key }),
+            !ranking.eventPoints.isEmpty
+        else { return }
+        self.district = district
+        districtRanking = ranking
     }
 }
