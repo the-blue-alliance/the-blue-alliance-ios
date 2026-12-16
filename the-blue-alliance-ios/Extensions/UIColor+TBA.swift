@@ -77,6 +77,12 @@ extension UIColor {
         )
     }
 
+    class var segmentedControlBackgroundColor: UIColor {
+        // Any lighter and the white titles fall below 4.5:1 contrast.
+        let lightModeColor = UIColor.white.withAlphaComponent(0.15)
+        return dynamicColor(lightModeColor, lightModeColor, UIColor.clear, UIColor.clear)
+    }
+
     class var segmentedControlSelectedColor: UIColor {
         return dynamicColor(
             UIColor.darkModePrimaryBlue,

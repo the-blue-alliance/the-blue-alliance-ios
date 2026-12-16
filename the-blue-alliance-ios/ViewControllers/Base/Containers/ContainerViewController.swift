@@ -117,6 +117,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
         // A white title needs a pill darker than the strip. It also survives the glass touch
         // lens, which can stay parked over the selection after a drag along the control.
         segmentedControl.selectedSegmentTintColor = UIColor.segmentedControlSelectedColor
+        segmentedControl.backgroundColor = UIColor.segmentedControlBackgroundColor
 
         super.init(nibName: nil, bundle: nil)
 
