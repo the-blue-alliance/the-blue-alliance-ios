@@ -93,6 +93,7 @@ class MyTBATableViewController: UIViewController, Alertable, DependenciesProvidi
         tableView.registerReusableCell(TeamTableViewCell.self)
         tableView.sectionHeaderTopPadding = 0
         tableView.contentInsetAdjustmentBehavior = .automatic
+        tableView.topEdgeEffect.isHidden = true
         return tableView
     }()
 

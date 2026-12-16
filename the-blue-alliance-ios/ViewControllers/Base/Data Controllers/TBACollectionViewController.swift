@@ -45,6 +45,7 @@ class TBACollectionViewController: UICollectionViewController, Alertable, Depend
 
         collectionView.backgroundColor = UIColor.systemGroupedBackground
         collectionView.delegate = self
+        collectionView.topEdgeEffect.isHidden = true
         collectionView.registerReusableCell(BasicCollectionViewCell.self)
     }
 
