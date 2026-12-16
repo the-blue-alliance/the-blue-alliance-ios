@@ -226,9 +226,13 @@ class MatchInfoViewController: TBAViewController, Refreshable {
 
     // MARK: - Refreshable
 
-    var isDataSourceEmpty: Bool { state.match == nil }
+    var isDataSourceEmpty: Bool {
+        state.match == nil
+    }
 
-    var noDataText: String? { "Couldn't load match" }
+    var noDataText: String? {
+        "Couldn't load match"
+    }
 
     func refresh() {
         runRefresh { [weak self] in
