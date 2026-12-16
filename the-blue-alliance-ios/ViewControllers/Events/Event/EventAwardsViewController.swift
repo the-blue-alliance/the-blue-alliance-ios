@@ -27,13 +27,14 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
         self.teamKey = teamKey
 
         super.init(dependencies: dependencies)
+
+        navigationItem.title = "Awards"
     }
 
     /// The event's awards as their own screen, rather than a team's awards as a Team@Event tab.
     convenience init(event: Event, dependencies: Dependencies) {
         self.init(eventKey: event.key, dependencies: dependencies)
 
-        navigationItem.title = "Awards"
         navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
     }
 
@@ -48,6 +49,18 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(AwardTableViewCell.self)
         tableView.dataSource = dataSource
+
+        if teamKey == nil, navigationItem.subtitle == nil {
+            loadSubtitle()
+        }
+    }
+
+    private func loadSubtitle() {
+        Task {
+            if let event = try? await api.event(key: eventKey) {
+                navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {

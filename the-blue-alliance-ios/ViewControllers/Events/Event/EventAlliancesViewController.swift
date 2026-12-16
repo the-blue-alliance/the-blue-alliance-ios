@@ -24,11 +24,16 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    init(event: Event, dependencies: Dependencies) {
-        self.eventKey = event.key
+    init(eventKey: EventKey, dependencies: Dependencies) {
+        self.eventKey = eventKey
         super.init(dependencies: dependencies)
 
         navigationItem.title = "Alliances"
+    }
+
+    convenience init(event: Event, dependencies: Dependencies) {
+        self.init(eventKey: event.key, dependencies: dependencies)
+
         navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
     }
 
@@ -45,6 +50,18 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
         // Override automatic rowHeight - these will be smaller than 44 by default, and we want to open them up
         tableView.rowHeight = 44
         tableView.dataSource = dataSource
+
+        if navigationItem.subtitle == nil {
+            loadSubtitle()
+        }
+    }
+
+    private func loadSubtitle() {
+        Task {
+            if let event = try? await api.event(key: eventKey) {
+                navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
