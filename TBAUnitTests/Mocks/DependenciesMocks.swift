@@ -59,7 +59,7 @@ final class MockTBAAPI: TBAAPIProtocol {
     func clearCache() async {}
     func getStatus() async throws -> APIStatus {
         statusRequestCount += 1
-        throw Unstubbed()
+        return try await stub(nil)
     }
     func getSearchIndex() async throws -> SearchIndex { throw Unstubbed() }
     func allTeams() async throws -> [Team] { throw Unstubbed() }
