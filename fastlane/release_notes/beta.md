@@ -1,9 +1,8 @@
-The Blue Alliance v3.6.1
+The Blue Alliance v3.6.0
 
-What's new:
+What's new since 3.6.0 (10):
 - Push notifications register with TBA using a Firebase Installation ID, which replaces Firebase's older tokens. If you're signed in to myTBA, the app switches over when you open it
 - Signing out of myTBA has to reach TBA, so that this device stops getting your notifications. If it can't, sign-out shows an error and keeps you signed in
-- Everything from the 3.6.0 betas is in this build too
 
 Bug fixes:
 - Changing a favorite or subscription no longer sends a silent refresh back to the device you changed it on
