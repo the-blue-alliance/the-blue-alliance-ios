@@ -299,6 +299,26 @@ struct MyTBASessionServiceTests {
         #expect(harness.pushService.callCount == 0)
     }
 
+    @Test func missingNotificationsNeedsASignInASubscriptionAndNoPermission() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.pushService.authorizationStatus = .denied
+        harness.authService.isSignedIn = true
+        await harness.service.updateNotificationStatus()
+        #expect(!harness.service.isMissingNotifications)
+
+        Self.seedStores(harness)
+        #expect(harness.service.isMissingNotifications)
+
+        harness.authService.isSignedIn = false
+        #expect(!harness.service.isMissingNotifications)
+
+        harness.authService.isSignedIn = true
+        harness.pushService.authorizationStatus = .authorized
+        await harness.service.updateNotificationStatus()
+        #expect(!harness.service.isMissingNotifications)
+    }
+
     @Test func restoringASessionRefreshes() async {
         let harness = Self.makeHarness()
         defer { try? FileManager.default.removeItem(at: harness.directory) }

@@ -2,6 +2,7 @@ import Foundation
 import MyTBAKit
 import Testing
 import UIKit
+import UserNotifications
 
 @testable import The_Blue_Alliance
 
@@ -29,6 +30,27 @@ struct PhoneRootViewControllerTests {
         let root = Self.makeRoot()
         let navigationController = root.tabs.last?.viewController as? UINavigationController
         #expect(navigationController?.viewControllers.first is SearchContainerViewController)
+    }
+
+    @Test(arguments: [(.denied, "!"), (.authorized, nil)] as [(UNAuthorizationStatus, String?)])
+    func myTBATabIsBadgedWhileNotificationsAreOff(
+        status: UNAuthorizationStatus,
+        badge: String?
+    ) async {
+        let dependencies = Dependencies.mock(authorizationStatus: status)
+        (dependencies.authService as! MockAuthService).isSignedIn = true
+        dependencies.myTBAStores.subscriptions.upsert(
+            MyTBASubscription(modelKey: "frc254", modelType: .team, notifications: [.matchScore])
+        )
+        await dependencies.myTBASession.updateNotificationStatus()
+        let root = PhoneRootViewController(
+            pushService: MockPushService(),
+            dependencies: dependencies
+        )
+
+        root.updateProperties()
+
+        #expect(root.tab(forIdentifier: "tab.mytba")?.badgeValue == badge)
     }
 
     @Test func everySectionIsReachable() {

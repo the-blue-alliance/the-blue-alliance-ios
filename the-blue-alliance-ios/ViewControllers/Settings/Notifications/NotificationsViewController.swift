@@ -238,7 +238,7 @@ class NotificationsViewController: TBATableViewController {
             } else if deviceAuthorizationStatus == .notDetermined {
                 Task {
                     // Granted, denied, or errored - the row re-reads the real status.
-                    _ = try? await pushService.requestAuthorizationForNotifications()
+                    await dependencies.myTBASession.requestNotificationAuthorization()
                     await checkDeviceAuthorization()
                 }
             } else {

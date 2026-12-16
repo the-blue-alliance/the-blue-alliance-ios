@@ -332,7 +332,8 @@ struct MyTBATableViewControllerTests {
         let dependencies = Dependencies.mock(authorizationStatus: status)
         let controller = MyTBASubscriptionsViewController(dependencies: dependencies)
         controller.loadViewIfNeeded()
-        await controller.updatePermissionBanner()
+        await dependencies.myTBASession.updateNotificationStatus()
+        controller.updateProperties()
         let banner = controller.stackView.arrangedSubviews.first as? UIControl
         return (banner, dependencies, controller)
     }

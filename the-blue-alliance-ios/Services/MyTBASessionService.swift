@@ -1,5 +1,6 @@
 import Foundation
 import MyTBAKit
+import Observation
 import TBAAuth
 import TBAUtils
 import UIKit
@@ -26,6 +27,7 @@ enum MyTBASessionError: LocalizedError {
 /// device's push registration, notification permission, and cached favorites.
 /// This sequences those around sign-in and sign-out, so Google and Apple share
 /// one flow and `AuthService` never has to know myTBA exists.
+@Observable
 final class MyTBASessionService {
 
     private let authService: any AuthServiceProtocol
@@ -34,7 +36,9 @@ final class MyTBASessionService {
     private let pushService: any PushServiceProtocol
     private let reporter: any Reporter
     private let applicationState: @MainActor () -> UIApplication.State
-    private var foregroundObserver: NotificationCenter.ObservationToken?
+    @ObservationIgnored private var foregroundObserver: NotificationCenter.ObservationToken?
+
+    private(set) var notificationStatus: UNAuthorizationStatus?
 
     init(
         authService: any AuthServiceProtocol,
@@ -68,18 +72,24 @@ final class MyTBASessionService {
 
     // MARK: - Notification permission
 
-    func notificationAuthorizationStatus() async -> UNAuthorizationStatus {
-        await pushService.notificationAuthorizationStatus()
+    var isMissingNotifications: Bool {
+        guard authService.isSignedIn, !myTBAStores.subscriptions.subscriptions.isEmpty else {
+            return false
+        }
+        return notificationStatus == .denied || notificationStatus == .notDetermined
     }
 
-    /// iOS only prompts if the user has never answered. Errors are recorded rather than thrown,
-    /// unlike `signIn`.
+    func updateNotificationStatus() async {
+        notificationStatus = await pushService.notificationAuthorizationStatus()
+    }
+
     func requestNotificationAuthorization() async {
         do {
             try await pushService.requestAuthorizationForNotifications()
         } catch {
             reporter.record(error)
         }
+        await updateNotificationStatus()
     }
 
     // MARK: - Refresh
@@ -136,6 +146,7 @@ final class MyTBASessionService {
         } catch {
             throw MyTBASessionError.pushAuthorization(error)
         }
+        await updateNotificationStatus()
     }
 
     func signOut() async throws {

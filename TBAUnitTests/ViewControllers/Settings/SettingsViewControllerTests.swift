@@ -32,4 +32,22 @@ struct SettingsViewControllerTests {
         #expect(names == ["The Blue Alliance", "Canopy", "Kickoff", "Champs", "Offseason"])
     }
 
+    @Test(arguments: [true, false])
+    func troubleshootNotificationsNeedsSignIn(isSignedIn: Bool) throws {
+        let dependencies = Dependencies.mock()
+        (dependencies.authService as! MockAuthService).isSignedIn = isSignedIn
+        let settings = SettingsViewController(
+            pushService: MockPushService(),
+            dependencies: dependencies
+        )
+        settings.loadViewIfNeeded()
+        let tableView = try #require(settings.tableView)
+        let debug = settings.numberOfSections(in: tableView) - 1
+
+        #expect(
+            settings.tableView(tableView, numberOfRowsInSection: debug) == (isSignedIn ? 1 : 0)
+        )
+        #expect(settings.tableView(tableView, titleForFooterInSection: debug) != nil)
+    }
+
 }

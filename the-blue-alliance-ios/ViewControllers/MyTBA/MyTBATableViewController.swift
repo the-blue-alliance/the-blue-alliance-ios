@@ -555,7 +555,7 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
         let banner = BannerView(
             image: UIImage(systemName: "bell.slash.fill"),
             foregroundColor: .label,
-            backgroundColor: .secondarySystemGroupedBackground
+            backgroundColor: .systemBackground
         )
         banner.addAction(
             UIAction { [weak self] _ in self?.permissionBannerTapped() },
@@ -563,8 +563,6 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
         )
         return banner
     }()
-    private var authorizationStatus: UNAuthorizationStatus?
-    private var activeObserver: NotificationCenter.ObservationToken?
 
     init(dependencies: Dependencies) {
         super.init(
@@ -592,32 +590,12 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
 
     var noDataText: String? { "No subscriptions" }
 
-    // MARK: - View Lifecycle
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        // Fires after the permission prompt is answered and after coming back from Settings.
-        activeObserver = NotificationCenter.default.addObserver(
-            of: UIApplication.self,
-            for: .didBecomeActive
-        ) { [weak self] _ in
-            Task { await self?.updatePermissionBanner() }
-        }
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        Task { await updatePermissionBanner() }
-    }
-
     // MARK: - Permission Banner
 
-    func updatePermissionBanner() async {
-        let status = await dependencies.myTBASession.notificationAuthorizationStatus()
-        authorizationStatus = status
+    override func updateProperties() {
+        super.updateProperties()
 
+        let status = dependencies.myTBASession.notificationStatus
         guard let text = Self.permissionBannerText(for: status) else {
             permissionBannerView.removeFromSuperview()
             return
@@ -626,7 +604,7 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
         stackView.insertArrangedSubview(permissionBannerView, at: 0)
     }
 
-    static func permissionBannerText(for status: UNAuthorizationStatus) -> String? {
+    static func permissionBannerText(for status: UNAuthorizationStatus?) -> String? {
         switch status {
         case .notDetermined:
             return "Turn on notifications to get updates for your subscriptions"
@@ -639,14 +617,11 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
     }
 
     private func permissionBannerTapped() {
-        guard authorizationStatus == .notDetermined else {
+        guard dependencies.myTBASession.notificationStatus == .notDetermined else {
             urlOpener.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
             return
         }
-        Task {
-            await dependencies.myTBASession.requestNotificationAuthorization()
-            await updatePermissionBanner()
-        }
+        Task { await dependencies.myTBASession.requestNotificationAuthorization() }
     }
 }
 
