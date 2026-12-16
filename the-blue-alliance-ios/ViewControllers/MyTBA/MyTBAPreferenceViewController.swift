@@ -119,7 +119,21 @@ class MyTBAPreferenceViewController: TBATableViewController,
     override func updateProperties() {
         super.updateProperties()
 
-        saveBarButtonItem.isEnabled = hasChanges && !isLoading && !loadFailed
+        let isSaveEnabled = hasChanges && !isLoading && !loadFailed
+        if isSaveEnabled != saveBarButtonItem.isEnabled,
+            let navigationBar = navigationController?.navigationBar
+        {
+            // A bar button's `isEnabled` doesn't animate, even inside an animation block.
+            UIView.transition(
+                with: navigationBar,
+                duration: 0.25,
+                options: [.transitionCrossDissolve, .allowUserInteraction]
+            ) {
+                self.saveBarButtonItem.isEnabled = isSaveEnabled
+            }
+        } else {
+            saveBarButtonItem.isEnabled = isSaveEnabled
+        }
         isModalInPresentation = hasChanges
 
         if isSaving || isLoading {
