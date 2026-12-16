@@ -41,9 +41,7 @@ struct MatchViewControllerTests {
 
     private var info: MatchInfoViewController { controller.infoViewController }
 
-    private var showsNoDataView: Bool {
-        info.scrollView.subviews.contains { $0 is NoDataView }
-    }
+    private var showsNoDataView: Bool { info.backgroundView is NoDataView }
 
     init() {
         controller = MatchViewController(

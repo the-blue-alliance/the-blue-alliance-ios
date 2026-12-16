@@ -166,25 +166,14 @@ extension Refreshable {
             switch refreshView {
             case let tableView as UITableView: tableView.backgroundView
             case let collectionView as UICollectionView: collectionView.backgroundView
-            default: refreshView.subviews.first { $0 is NoDataView }
+            default: (self as? TBAViewController)?.backgroundView
             }
         }
         set {
             switch refreshView {
             case let tableView as UITableView: tableView.backgroundView = newValue
             case let collectionView as UICollectionView: collectionView.backgroundView = newValue
-            default:
-                listBackgroundView?.removeFromSuperview()
-                guard let newValue else { return }
-                newValue.translatesAutoresizingMaskIntoConstraints = false
-                refreshView.insertSubview(newValue, at: 0)
-                let frameGuide = refreshView.frameLayoutGuide
-                NSLayoutConstraint.activate([
-                    newValue.topAnchor.constraint(equalTo: frameGuide.topAnchor),
-                    newValue.bottomAnchor.constraint(equalTo: frameGuide.bottomAnchor),
-                    newValue.leadingAnchor.constraint(equalTo: frameGuide.leadingAnchor),
-                    newValue.trailingAnchor.constraint(equalTo: frameGuide.trailingAnchor),
-                ])
+            default: (self as? TBAViewController)?.backgroundView = newValue
             }
         }
     }
