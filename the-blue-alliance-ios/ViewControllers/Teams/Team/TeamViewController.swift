@@ -325,9 +325,6 @@ class TeamViewController: HeaderContainerViewController {
 private struct TeamSubscribable: MyTBASubscribable {
     let modelKey: String
     var modelType: MyTBAModelType { .team }
-    static var notificationTypes: [NotificationType] {
-        [.upcomingMatch, .matchScore, .allianceSelection, .awards, .matchVideo]
-    }
 }
 
 extension TeamViewController: TeamInfoViewControllerDelegate {

@@ -160,20 +160,13 @@ final class MockSessionMyTBA: MyTBAProtocol {
     func fetchFavorites() async throws -> [MyTBAFavorite] { favorites }
     func fetchSubscriptions() async throws -> [MyTBASubscription] { subscriptions }
 
-    private(set) var savedNotifications: [[NotificationType]] = []
-
     func updatePreferences(
         modelKey: String,
         modelType: MyTBAModelType,
         favorite: Bool,
         notifications: [NotificationType]
     ) async throws -> MyTBAPreferencesMessageResponse {
-        savedNotifications.append(notifications)
-        let json = Data(
-            #"{"favorite": {"code": 200, "message": ""}, "subscription": {"code": 200, "message": ""}}"#
-                .utf8
-        )
-        return try JSONDecoder().decode(MyTBAPreferencesMessageResponse.self, from: json)
+        throw MockError.boom
     }
 }
 

@@ -8,10 +8,9 @@ class MyTBAPreferenceViewController: TBATableViewController,
 
     var subscribableModel: any MyTBASubscribable
 
-    lazy var notificationTypes: [NotificationType] = {
-        let subscribableModelClass = type(of: subscribableModel)
-        return subscribableModelClass.notificationTypes
-    }()
+    private var notificationTypes: [NotificationType] {
+        subscribableModel.modelType.notificationTypes
+    }
 
     private(set) var isFavoriteInitially: Bool
     var isFavorite: Bool {
@@ -190,8 +189,6 @@ class MyTBAPreferenceViewController: TBATableViewController,
     }
 
     func save() {
-        // A saved type with no switch can't be turned off, and would keep the subscription alive.
-        let notifications = self.notifications.filter(notificationTypes.contains)
         isSaving = true
         preferencesTask = Task { [weak self] in
             guard let self else { return }
@@ -200,7 +197,7 @@ class MyTBAPreferenceViewController: TBATableViewController,
                     modelKey: self.subscribableModel.modelKey,
                     modelType: self.subscribableModel.modelType,
                     favorite: self.isFavorite,
-                    notifications: notifications
+                    notifications: self.notifications
                 )
                 if response.favorite.code < 500 {
                     if self.isFavorite {
@@ -215,14 +212,14 @@ class MyTBAPreferenceViewController: TBATableViewController,
                     }
                 }
                 if response.subscription.code < 500 {
-                    if notifications.isEmpty {
+                    if self.notifications.isEmpty {
                         self.subscriptionsStore.remove(self.subscribableModel)
                     } else {
                         self.subscriptionsStore.upsert(
                             MyTBASubscription(
                                 modelKey: self.subscribableModel.modelKey,
                                 modelType: self.subscribableModel.modelType,
-                                notifications: notifications
+                                notifications: self.notifications
                             )
                         )
                     }

@@ -162,7 +162,11 @@ struct MyTBATableViewControllerTests {
             MyTBAFavorite(modelKey: "2026miket", modelType: .event),
         ]
         myTBA.subscriptions = myTBA.favorites.map {
-            MyTBASubscription(modelKey: $0.modelKey, modelType: $0.modelType, notifications: [])
+            MyTBASubscription(
+                modelKey: $0.modelKey,
+                modelType: $0.modelType,
+                notifications: [.matchScore]
+            )
         }
 
         let controller = MyTBAViewController(dependencies: dependencies)
@@ -269,7 +273,11 @@ struct MyTBATableViewControllerTests {
             numbers.map { MyTBAFavorite(modelKey: "frc\($0)", modelType: .team) }
             + (2024...2026).map { MyTBAFavorite(modelKey: "\($0)casj", modelType: .event) }
         myTBA.subscriptions = myTBA.favorites.map {
-            MyTBASubscription(modelKey: $0.modelKey, modelType: $0.modelType, notifications: [])
+            MyTBASubscription(
+                modelKey: $0.modelKey,
+                modelType: $0.modelType,
+                notifications: [.matchScore]
+            )
         }
 
         let controller = MyTBAViewController(dependencies: dependencies)

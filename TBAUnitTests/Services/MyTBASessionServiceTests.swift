@@ -241,6 +241,56 @@ struct MyTBASessionServiceTests {
         #expect(harness.stores.subscriptions.subscriptions.isEmpty)
     }
 
+    @Test func refreshDropsNotificationTypesTBANeverSends() async throws {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.authService.isSignedIn = true
+        let team = MyTBAModelID(modelType: .team, modelKey: "frc2337")
+        let event = MyTBAModelID(modelType: .event, modelKey: "2026casj")
+        harness.myTBA.subscriptions = [
+            MyTBASubscription(
+                modelKey: team.modelKey,
+                modelType: .team,
+                notifications: [.upcomingMatch, .mediaPosted, .scheduleUpdated, .matchVideo]
+            ),
+            MyTBASubscription(
+                modelKey: event.modelKey,
+                modelType: .event,
+                notifications: [.scheduleUpdated, .finalResults, .matchVideo]
+            ),
+        ]
+
+        try await harness.service.refresh()
+
+        let store = harness.stores.subscriptions
+        #expect(store.subscription(for: team)?.notifications == [.upcomingMatch, .matchVideo])
+        #expect(store.subscription(for: event)?.notifications == [.scheduleUpdated, .matchVideo])
+    }
+
+    @Test(
+        arguments: [(.team, .mediaPosted), (.team, .scheduleUpdated), (.event, .finalResults)]
+            as [(MyTBAModelType, NotificationType)]
+    )
+    func refreshDropsSubscriptionsTBANeverSends(
+        modelType: MyTBAModelType,
+        notificationType: NotificationType
+    ) async throws {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.authService.isSignedIn = true
+        harness.myTBA.subscriptions = [
+            MyTBASubscription(
+                modelKey: "key",
+                modelType: modelType,
+                notifications: [notificationType]
+            )
+        ]
+
+        try await harness.service.refresh()
+
+        #expect(harness.stores.subscriptions.subscriptions.isEmpty)
+    }
+
     @Test func refreshLeavesTheStoresAloneWhenSignedOut() async throws {
         let harness = Self.makeHarness()
         defer { try? FileManager.default.removeItem(at: harness.directory) }

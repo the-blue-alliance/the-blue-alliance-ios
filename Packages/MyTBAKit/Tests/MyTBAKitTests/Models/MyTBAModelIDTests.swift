@@ -45,5 +45,4 @@ struct MyTBAModelIDTests {
 private struct Subscribable: MyTBASubscribable {
     let modelKey: String
     let modelType: MyTBAModelType
-    static var notificationTypes: [NotificationType] { [] }
 }

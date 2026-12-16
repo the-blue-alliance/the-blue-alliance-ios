@@ -55,7 +55,6 @@
 		5EC0D41A2C26070100000004 /* ViewControllers/Match/MatchBreakdownViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26070100000003 /* ViewControllers/Match/MatchBreakdownViewControllerTests.swift */; };
 		5EC0D41A2C26070100000006 /* ViewControllers/Teams/TeamsListViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26070100000005 /* ViewControllers/Teams/TeamsListViewControllerTests.swift */; };
 		5EC0D41A2C26070100000008 /* ViewControllers/MyTBA/MyTBATableViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26070100000007 /* ViewControllers/MyTBA/MyTBATableViewControllerTests.swift */; };
-		5EC0D41A2C26121600000002 /* ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26121600000001 /* ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift */; };
 		5EC0D41A2C2607010000000D /* FormatStyle+TBA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C2607010000000C /* FormatStyle+TBA.swift */; };
 		5EC0D41A2C26070100000010 /* LegacyCoreDataCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C2607010000000F /* LegacyCoreDataCleanupTests.swift */; };
 		5EC0D41A2C26070100000020 /* ViewControllers/Search/SearchContainerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C2607010000001F /* ViewControllers/Search/SearchContainerTests.swift */; };
@@ -287,7 +286,6 @@
 		5EC0D41A2C26070100000003 /* ViewControllers/Match/MatchBreakdownViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Match/MatchBreakdownViewControllerTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26070100000005 /* ViewControllers/Teams/TeamsListViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Teams/TeamsListViewControllerTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26070100000007 /* ViewControllers/MyTBA/MyTBATableViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/MyTBA/MyTBATableViewControllerTests.swift; sourceTree = "<group>"; };
-		5EC0D41A2C26121600000001 /* ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C2607010000000C /* FormatStyle+TBA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FormatStyle+TBA.swift"; sourceTree = "<group>"; };
 		5EC0D41A2C2607010000000F /* LegacyCoreDataCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyCoreDataCleanupTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C2607010000001F /* ViewControllers/Search/SearchContainerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Search/SearchContainerTests.swift; sourceTree = "<group>"; };
@@ -1093,7 +1091,6 @@
 				5EC0D41A2C2607010000001F /* ViewControllers/Search/SearchContainerTests.swift */,
 				5EC0D41A2C26150100000001 /* ViewControllers/Base/ContainerViewControllerTests.swift */,
 				5EC0D41A2C26070100000007 /* ViewControllers/MyTBA/MyTBATableViewControllerTests.swift */,
-				5EC0D41A2C26121600000001 /* ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift */,
 				5EC0D41A2C26060100000005 /* ViewElements/Match/Breakdown/MatchBreakdownConfigurator2023Tests.swift */,
 				5EC0D41A2C26060100000007 /* ViewElements/Match/Breakdown/MatchBreakdownFoulRowsTests.swift */,
 			);
@@ -1343,7 +1340,6 @@
 				5EC0D41A2C26070100000020 /* ViewControllers/Search/SearchContainerTests.swift in Sources */,
 				5EC0D41A2C26150100000002 /* ViewControllers/Base/ContainerViewControllerTests.swift in Sources */,
 				5EC0D41A2C26070100000008 /* ViewControllers/MyTBA/MyTBATableViewControllerTests.swift in Sources */,
-				5EC0D41A2C26121600000002 /* ViewControllers/MyTBA/MyTBAPreferenceViewControllerTests.swift in Sources */,
 				5EC0D41A2C26060100000006 /* ViewElements/Match/Breakdown/MatchBreakdownConfigurator2023Tests.swift in Sources */,
 				5EC0D41A2C26060100000008 /* ViewElements/Match/Breakdown/MatchBreakdownFoulRowsTests.swift in Sources */,
 			);
