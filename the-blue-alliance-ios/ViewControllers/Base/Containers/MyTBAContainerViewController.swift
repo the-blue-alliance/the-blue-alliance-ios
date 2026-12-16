@@ -51,6 +51,7 @@ class MyTBAContainerViewController: ContainerViewController, Subscribable {
 
         let isFavorite = dependencies.myTBAStores.favorites.contains(subscribableModel)
         favoriteBarButtonItem.image = isFavorite ? UIImage.starIcon : UIImage.starOutlineIcon
+        favoriteBarButtonItem.tintColor = isFavorite ? UIColor.myTBAStarColor : nil
     }
 
 }
