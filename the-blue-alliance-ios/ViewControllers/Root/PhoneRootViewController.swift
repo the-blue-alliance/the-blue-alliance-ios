@@ -15,8 +15,7 @@ class PhoneRootViewController: UITabBarController, RootController {
 
         super.init(nibName: nil, bundle: nil)
 
-        let dashboardEnabled = dependencies.appSettings.featureFlags.isEnabled(.dashboard)
-        tabs = RootType.tabs(dashboardEnabled: dashboardEnabled).map { type in
+        tabs = RootType.tabs.map { type in
             let provider: (UITab) -> UIViewController = { [unowned self] _ in
                 UINavigationController(rootViewController: self.makeRootViewController(for: type))
             }

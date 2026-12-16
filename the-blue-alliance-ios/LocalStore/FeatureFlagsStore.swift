@@ -1,19 +1,11 @@
 import Foundation
 
-enum FeatureFlag: String, CaseIterable {
-    case dashboard
+struct FeatureFlag {
+    let name: String
+    let title: String
+    let requiresRelaunch: Bool
 
-    var title: String {
-        switch self {
-        case .dashboard: return "Dashboard"
-        }
-    }
-
-    var requiresRelaunch: Bool {
-        switch self {
-        case .dashboard: return true
-        }
-    }
+    static let all: [FeatureFlag] = []
 }
 
 struct FeatureFlagsStore {
@@ -34,8 +26,8 @@ struct FeatureFlagsStore {
         defaults.set(enabled, forKey: Self.key(for: flag))
     }
 
-    func pruneRetiredFlags() {
-        let live = Set(FeatureFlag.allCases.map(Self.key(for:)))
+    func pruneRetiredFlags(keeping flags: [FeatureFlag] = FeatureFlag.all) {
+        let live = Set(flags.map(Self.key(for:)))
         for key in defaults.dictionaryRepresentation().keys
         where key.hasPrefix(Self.keyPrefix) && !live.contains(key) {
             defaults.removeObject(forKey: key)
@@ -43,6 +35,6 @@ struct FeatureFlagsStore {
     }
 
     private static func key(for flag: FeatureFlag) -> String {
-        keyPrefix + flag.rawValue
+        keyPrefix + flag.name
     }
 }
