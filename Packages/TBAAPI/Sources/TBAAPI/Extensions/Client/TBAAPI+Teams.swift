@@ -78,6 +78,22 @@ nonisolated extension TBAAPI {
         }
     }
 
+    public func teamDistricts(key teamKey: TeamKey) async throws -> [District] {
+        let response = try await client.getTeamDistricts(path: .init(teamKey: teamKey))
+        switch response {
+        case .ok(let ok):
+            return try ok.body.json
+        case .notModified:
+            throw TBAAPIError.notModified
+        case .unauthorized:
+            throw TBAAPIError.unauthorized
+        case .notFound:
+            throw TBAAPIError.notFound
+        case .undocumented(let statusCode, _):
+            throw TBAAPIError.unexpectedStatus(statusCode)
+        }
+    }
+
     public func teamEventsByYear(key teamKey: TeamKey, year: Int) async throws -> [Event] {
         let response = try await client.getTeamEventsByYear(
             path: .init(teamKey: teamKey, year: year)

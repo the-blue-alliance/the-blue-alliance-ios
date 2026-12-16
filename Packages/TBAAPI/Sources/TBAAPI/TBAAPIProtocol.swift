@@ -16,6 +16,7 @@ public protocol TBAAPIProtocol: Sendable {
     func allTeamsSimple() async throws -> [TeamSimple]
     func team(key teamKey: TeamKey) async throws -> Team
     func teamYearsParticipated(key teamKey: TeamKey) async throws -> [Int]
+    func teamDistricts(key teamKey: TeamKey) async throws -> [District]
     func teamEventsByYear(key teamKey: TeamKey, year: Int) async throws -> [Event]
     func teamEventMatches(teamKey: TeamKey, eventKey: EventKey) async throws -> [Match]
     func teamEventAwards(teamKey: TeamKey, eventKey: EventKey) async throws -> [Award]

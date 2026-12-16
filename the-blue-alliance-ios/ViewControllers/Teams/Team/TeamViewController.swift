@@ -53,6 +53,7 @@ class TeamViewController: HeaderContainerViewController {
     }
 
     private func propagateYear() {
+        infoViewController.year = year
         eventsViewController.year = year
         mediaViewController.year = year
         updateInterface()
@@ -151,10 +152,15 @@ class TeamViewController: HeaderContainerViewController {
         case .key(let teamKey):
             infoViewController = TeamInfoViewController(
                 teamKey: teamKey,
+                year: year,
                 dependencies: dependencies
             )
         case .team(let team):
-            infoViewController = TeamInfoViewController(team: team, dependencies: dependencies)
+            infoViewController = TeamInfoViewController(
+                team: team,
+                year: year,
+                dependencies: dependencies
+            )
         }
         eventsViewController = TeamEventsViewController(
             teamKey: state.key,
@@ -177,6 +183,7 @@ class TeamViewController: HeaderContainerViewController {
             dependencies: dependencies
         )
 
+        infoViewController.delegate = self
         eventsViewController.delegate = self
         mediaViewController.delegate = self
     }
@@ -320,6 +327,19 @@ private struct TeamSubscribable: MyTBASubscribable {
     var modelType: MyTBAModelType { .team }
     static var notificationTypes: [NotificationType] {
         [.upcomingMatch, .matchScore, .allianceSelection, .awards, .mediaPosted]
+    }
+}
+
+extension TeamViewController: TeamInfoViewControllerDelegate {
+
+    func districtRankingSelected(_ ranking: DistrictRanking, district: District) {
+        let teamAtDistrictViewController = TeamAtDistrictViewController(
+            ranking: ranking,
+            district: district,
+            year: district.year,
+            dependencies: dependencies
+        )
+        navigationController?.pushViewController(teamAtDistrictViewController, animated: true)
     }
 }
 
