@@ -27,6 +27,8 @@ embedded in each file's `Simulator Target Bundle` key.
 | `upcoming_match` | `upcoming_match_event_scoped.apns`, `upcoming_match_team_scoped.apns` | Modal `MatchViewController` |
 | `match_score` | `match_score_event_scoped.apns`, `match_score_team_scoped.apns` | Modal `MatchViewController` |
 | `match_video` | `match_video_event_scoped.apns`, `match_video_team_scoped.apns` | Modal `MatchViewController` |
+| `alliance_selection` | `alliance_selection_event_scoped.apns`, `alliance_selection_team_scoped.apns` | Modal `EventViewController`, or `TeamAtEventViewController` with a `team_key` |
+| `awards_posted` | `awards_posted_event_scoped.apns`, `awards_posted_team_scoped.apns` | Modal `EventViewController`, or the Awards tab of `TeamAtEventViewController` with a `team_key` |
 | `update_favorites` | `update_favorites.apns` | Silent — refreshes local favorites store |
 | `update_subscriptions` | `update_subscriptions.apns` | Silent — refreshes local subscriptions store |
 
@@ -34,8 +36,8 @@ The visible types each ship in two flavors. `*_team_scoped.apns` includes
 `team_key: "frc2337"`, mirroring a push that fired because the user
 subscribed to a **team**. `*_event_scoped.apns` omits `team_key`, mirroring
 a push that fired because the user subscribed to an **event** or to the
-match itself. Both route the same way today, but `team_key` is forwarded
-into `MatchViewController` so it can highlight that team's alliance.
+match itself. Both flavors of the match types open the match, and `team_key` is
+forwarded into `MatchViewController` so it can highlight that team's alliance.
 
 The match payloads use real `frc2337` matches from the 2025 FIRST in
 Michigan State Championship – Aptiv Division (`2025micmp4`):
@@ -46,14 +48,15 @@ Michigan State Championship – Aptiv Division (`2025micmp4`):
 
 ## Behavior to expect
 
-Visible payloads (`upcoming_match`, `match_score`, `match_video`):
+Visible payloads (everything except `update_favorites` and
+`update_subscriptions`):
 
 - App in **foreground**: a banner is presented, and `PushService`'s
   `willPresent` delegate runs.
 - App in **background**: a banner appears in Notification Center.
 - **Tapping** the banner from any state calls `PushService`'s `didReceive`
-  delegate, which hands off to `PushNotificationRouter` and presents
-  `MatchViewController` modally with a Done button.
+  delegate, which hands off to `PushNotificationRouter` and presents the
+  screen from the table above modally with a Done button.
 
 Silent payloads (`update_favorites`, `update_subscriptions`):
 

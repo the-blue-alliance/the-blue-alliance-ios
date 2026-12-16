@@ -1,0 +1,13 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "Team 2337 Awards",
+      "body": "Team 2337 is the District Championship Winner at the 2025 FIM State Championship - Aptiv Division."
+    },
+    "sound": "default"
+  },
+  "notification_type": "awards_posted",
+  "event_key": "2025micmp4",
+  "team_key": "frc2337"
+}

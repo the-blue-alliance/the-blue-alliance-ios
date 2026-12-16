@@ -152,6 +152,7 @@
 		92AA7A0B2F010000000BAAAA /* Services/StatusServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */; };
 		92CC7A012F0100000000BBBB /* ViewControllers/Teams/TeamInfoViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */; };
 		92AA7A0D2F010000000DAAAA /* Services/PushServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */; };
+		5EC0D41A2C26121600000004 /* Services/PushNotificationRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */; };
 		92AABBCC000000000000DD01 /* CachePolicyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AABBCC000000000000DD02 /* CachePolicyStore.swift */; };
 		92AABBCC000000000000DD11 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AABBCC000000000000DD12 /* AppSettings.swift */; };
 		92AABBCC000000000000DD21 /* FirebaseCollectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AABBCC000000000000DD22 /* FirebaseCollectionStore.swift */; };
@@ -379,6 +380,7 @@
 		92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/StatusServiceTests.swift; sourceTree = "<group>"; };
 		92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Teams/TeamInfoViewControllerTests.swift; sourceTree = "<group>"; };
 		92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/PushServiceTests.swift; sourceTree = "<group>"; };
+		5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/PushNotificationRouterTests.swift; sourceTree = "<group>"; };
 		92AABBCC000000000000DD02 /* CachePolicyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachePolicyStore.swift; sourceTree = "<group>"; };
 		92AABBCC000000000000DD12 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		92AABBCC000000000000DD22 /* FirebaseCollectionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseCollectionStore.swift; sourceTree = "<group>"; };
@@ -1078,6 +1080,7 @@
 				92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */,
 				92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */,
 				92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */,
+				5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */,
 				5EC0D41A2C26060100000001 /* ViewModels/Event/EventSectionTests.swift */,
 				5EC0D41A2C26091100000003 /* ViewModels/Event/EventDivisionsViewModelTests.swift */,
 				5EC0D41A2C26091000000005 /* ViewModels/Match/MatchTimesViewModelTests.swift */,
@@ -1327,6 +1330,7 @@
 				92AA7A0B2F010000000BAAAA /* Services/StatusServiceTests.swift in Sources */,
 				92CC7A012F0100000000BBBB /* ViewControllers/Teams/TeamInfoViewControllerTests.swift in Sources */,
 				92AA7A0D2F010000000DAAAA /* Services/PushServiceTests.swift in Sources */,
+				5EC0D41A2C26121600000004 /* Services/PushNotificationRouterTests.swift in Sources */,
 				5EC0D41A2C26060100000002 /* ViewModels/Event/EventSectionTests.swift in Sources */,
 				5EC0D41A2C26091100000004 /* ViewModels/Event/EventDivisionsViewModelTests.swift in Sources */,
 				5EC0D41A2C26091000000006 /* ViewModels/Match/MatchTimesViewModelTests.swift in Sources */,

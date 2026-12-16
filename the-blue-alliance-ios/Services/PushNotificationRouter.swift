@@ -24,7 +24,14 @@ final class PushNotificationRouter: PushNotificationRouting {
     func handleTap(_ payload: PushNotificationPayload) {
         switch payload {
         case let .match(_, matchKey, _, teamKey):
-            presentMatch(matchKey: matchKey, teamKey: teamKey)
+            let matchVC = MatchViewController(
+                matchKey: matchKey,
+                teamKey: teamKey,
+                dependencies: dependencies
+            )
+            present(matchVC, for: matchKey)
+        case let .event(kind, eventKey, teamKey):
+            present(makeScreen(for: kind, eventKey: eventKey, teamKey: teamKey), for: eventKey)
         case .silentRefresh(let kind):
             // Silent pushes shouldn't normally reach the tap path, but if one
             // ever does (e.g. server misroutes one as visible), still refresh.
@@ -34,18 +41,32 @@ final class PushNotificationRouter: PushNotificationRouting {
         }
     }
 
-    private func presentMatch(matchKey: String, teamKey: String?) {
-        guard let presenter = topPresenter() else {
-            dependencies.reporter.log("Push routing: no presenter for match \(matchKey)")
-            return
+    private func makeScreen(
+        for kind: PushNotificationPayload.EventKind,
+        eventKey: String,
+        teamKey: String?
+    ) -> UIViewController {
+        guard let teamKey else {
+            return EventViewController(eventKey: eventKey, dependencies: dependencies)
         }
-        let matchVC = MatchViewController(
-            matchKey: matchKey,
+        let teamAtEventVC = TeamAtEventViewController(
             teamKey: teamKey,
+            eventKey: eventKey,
             dependencies: dependencies
         )
-        let nav = UINavigationController(rootViewController: matchVC)
-        matchVC.navigationItem.leftBarButtonItem = UIBarButtonItem(
+        if kind == .awards {
+            teamAtEventVC.showTab(teamAtEventVC.awardsViewController)
+        }
+        return teamAtEventVC
+    }
+
+    private func present(_ viewController: UIViewController, for key: String) {
+        guard let presenter = topPresenter() else {
+            dependencies.reporter.log("Push routing: no presenter for \(key)")
+            return
+        }
+        let nav = UINavigationController(rootViewController: viewController)
+        viewController.navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .done,
             primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) }
         )
