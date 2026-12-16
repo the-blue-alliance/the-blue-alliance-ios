@@ -119,6 +119,9 @@ jobs:
     if: ${{ inputs.run-tests }}
     runs-on: xcode-27
     timeout-minutes: 30
+    env:
+      # Not the image's default, 27.1, because its SDK doesn't have titleAlignment.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Checkout
         uses: actions/checkout@v7

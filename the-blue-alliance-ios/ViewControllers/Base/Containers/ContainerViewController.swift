@@ -137,6 +137,10 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
         rootStackView.autoPinEdge(toSuperviewSafeArea: .top)
         rootStackView.autoPinEdgesToSuperviewEdges(with: .zero, excludingEdge: .top)
 
+        if #available(iOS 27.2, *) {
+            navigationItem.titleAlignment = .center
+        }
+
         setNeedsUpdateProperties()
     }
 

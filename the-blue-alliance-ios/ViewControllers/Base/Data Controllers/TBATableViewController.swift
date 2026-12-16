@@ -38,6 +38,10 @@ class TBATableViewController: UITableViewController, Alertable, DependenciesProv
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        if #available(iOS 27.2, *) {
+            navigationItem.titleAlignment = .center
+        }
+
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 64.0
         tableView.backgroundColor = UIColor.systemGroupedBackground
