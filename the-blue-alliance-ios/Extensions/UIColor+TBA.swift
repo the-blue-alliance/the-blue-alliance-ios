@@ -96,9 +96,7 @@ extension UIColor {
         return dynamicColor(UIColor.white, UIColor.white, UIColor.systemGray5, UIColor.systemGray5)
     }
 
-    // NOTE: Match Summary Background Colors don't really follow "high contrast" guidelines - they're used to color block information,
-    // so instead of creating a higher contrast with the text they're used with, they're higher value colors to create a better contrast
-    // between each otehr.
+    // In high contrast, the match colors stand out more from each other, not from their text.
 
     class var redAllianceBackgroundColor: UIColor {
         let lightModeColor = UIColor.colorWithRGB(rgbValue: 0xFFEEEE)
