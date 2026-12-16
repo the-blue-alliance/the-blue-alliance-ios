@@ -4,6 +4,7 @@ import PureLayout
 import TBAAPI
 import UIKit
 import TBAAuth
+import UserNotifications
 
 nonisolated enum MyTBASection: Int {
     case event
@@ -96,8 +97,11 @@ class MyTBATableViewController: UIViewController, Alertable, DependenciesProvidi
         return tableView
     }()
 
-    private lazy var failureBannerView: FailureBannerView = {
-        let banner = FailureBannerView()
+    private lazy var failureBannerView: BannerView = {
+        let banner = BannerView(
+            foregroundColor: .white,
+            backgroundColor: UIColor.systemRed.withAlphaComponent(0.9)
+        )
         banner.addAction(UIAction { [weak self] _ in self?.bannerTapped() }, for: .touchUpInside)
         banner.translatesAutoresizingMaskIntoConstraints = false
         return banner
@@ -123,6 +127,13 @@ class MyTBATableViewController: UIViewController, Alertable, DependenciesProvidi
     private lazy var failureBannerHeightConstraint = failureBannerContainer.heightAnchor.constraint(
         equalToConstant: 0
     )
+
+    private(set) lazy var stackView: UIStackView = {
+        let stackView = UIStackView(arrangedSubviews: [failureBannerContainer, tableView])
+        stackView.axis = .vertical
+        return stackView
+    }()
+
     private lazy var dataSource: TableViewDataSource<MyTBASection, MyTBAItem> = makeDataSource()
 
     // MARK: - State
@@ -169,11 +180,9 @@ class MyTBATableViewController: UIViewController, Alertable, DependenciesProvidi
 
         failureBannerHeightConstraint.isActive = true
 
-        let stack = UIStackView(arrangedSubviews: [failureBannerContainer, tableView])
-        stack.axis = .vertical
-        view.addSubview(stack)
-        stack.autoPinEdge(toSuperviewSafeArea: .top)
-        stack.autoPinEdgesToSuperviewEdges(with: .zero, excludingEdge: .top)
+        view.addSubview(stackView)
+        stackView.autoPinEdge(toSuperviewSafeArea: .top)
+        stackView.autoPinEdgesToSuperviewEdges(with: .zero, excludingEdge: .top)
 
         tableView.dataSource = dataSource
 
@@ -542,6 +551,21 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
 
     private var subscriptionsStore: SubscriptionsStore { myTBAStores.subscriptions }
 
+    private lazy var permissionBannerView: BannerView = {
+        let banner = BannerView(
+            image: UIImage(systemName: "bell.slash.fill"),
+            foregroundColor: .label,
+            backgroundColor: .secondarySystemGroupedBackground
+        )
+        banner.addAction(
+            UIAction { [weak self] _ in self?.permissionBannerTapped() },
+            for: .touchUpInside
+        )
+        return banner
+    }()
+    private var authorizationStatus: UNAuthorizationStatus?
+    private var activeObserver: NotificationCenter.ObservationToken?
+
     init(dependencies: Dependencies) {
         super.init(
             dependencies: dependencies,
@@ -567,12 +591,70 @@ class MyTBASubscriptionsViewController: MyTBATableViewController, Refreshable {
     }
 
     var noDataText: String? { "No subscriptions" }
+
+    // MARK: - View Lifecycle
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        // Fires after the permission prompt is answered and after coming back from Settings.
+        activeObserver = NotificationCenter.default.addObserver(
+            of: UIApplication.self,
+            for: .didBecomeActive
+        ) { [weak self] _ in
+            Task { await self?.updatePermissionBanner() }
+        }
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        Task { await updatePermissionBanner() }
+    }
+
+    // MARK: - Permission Banner
+
+    func updatePermissionBanner() async {
+        let status = await dependencies.myTBASession.notificationAuthorizationStatus()
+        authorizationStatus = status
+
+        guard let text = Self.permissionBannerText(for: status) else {
+            permissionBannerView.removeFromSuperview()
+            return
+        }
+        permissionBannerView.text = text
+        stackView.insertArrangedSubview(permissionBannerView, at: 0)
+    }
+
+    static func permissionBannerText(for status: UNAuthorizationStatus) -> String? {
+        switch status {
+        case .notDetermined:
+            return "Turn on notifications to get updates for your subscriptions"
+        case .denied:
+            return
+                "Notifications are off. Turn them on in Settings to get updates for your subscriptions"
+        default:
+            return nil
+        }
+    }
+
+    private func permissionBannerTapped() {
+        guard authorizationStatus == .notDetermined else {
+            urlOpener.open(URL(string: UIApplication.openNotificationSettingsURLString)!)
+            return
+        }
+        Task {
+            await dependencies.myTBASession.requestNotificationAuthorization()
+            await updatePermissionBanner()
+        }
+    }
 }
 
-// MARK: - Failure Banner View
+// MARK: - Banner View
 
-private final class FailureBannerView: UIControl {
+private final class BannerView: UIControl {
 
+    private let imageView = UIImageView()
     private let label = UILabel()
     private let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
 
@@ -581,26 +663,33 @@ private final class FailureBannerView: UIControl {
         set { label.text = newValue }
     }
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(image: UIImage? = nil, foregroundColor: UIColor, backgroundColor: UIColor) {
+        super.init(frame: .zero)
 
-        backgroundColor = UIColor.systemRed.withAlphaComponent(0.9)
+        self.backgroundColor = backgroundColor
+
+        imageView.image = image
+        imageView.isHidden = image == nil
+        imageView.tintColor = foregroundColor
+        imageView.contentMode = .scaleAspectFit
+        imageView.setContentHuggingPriority(.required, for: .horizontal)
+        imageView.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         label.translatesAutoresizingMaskIntoConstraints = false
         label.numberOfLines = 0
-        label.textColor = .white
+        label.textColor = foregroundColor
         label.font = UIFont.preferredFont(forTextStyle: .subheadline)
         label.adjustsFontForContentSizeCategory = true
         label.isUserInteractionEnabled = false
 
         chevron.translatesAutoresizingMaskIntoConstraints = false
-        chevron.tintColor = .white
+        chevron.tintColor = foregroundColor
         chevron.contentMode = .scaleAspectFit
         chevron.isUserInteractionEnabled = false
         chevron.setContentHuggingPriority(.required, for: .horizontal)
         chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let stack = UIStackView(arrangedSubviews: [label, chevron])
+        let stack = UIStackView(arrangedSubviews: [imageView, label, chevron])
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .horizontal
         stack.alignment = .center

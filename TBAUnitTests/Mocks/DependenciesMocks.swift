@@ -4,6 +4,7 @@ import Observation
 import TBAAPI
 import TBAAuth
 import UIKit
+import UserNotifications
 
 @testable import The_Blue_Alliance
 
@@ -132,12 +133,17 @@ final class MockURLOpener: URLOpener {
 
 extension Dependencies {
 
-    static func mock(api: MockTBAAPI = MockTBAAPI()) -> Dependencies {
+    static func mock(
+        api: MockTBAAPI = MockTBAAPI(),
+        authorizationStatus: UNAuthorizationStatus = .authorized
+    ) -> Dependencies {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         let callLog = CallLog()
         let authService = MockAuthService(callLog: callLog)
         let myTBA = MockSessionMyTBA(callLog: callLog)
+        let pushService = MockPushService(callLog: callLog)
+        pushService.authorizationStatus = authorizationStatus
         let reporter = MockReporter()
         let stores = MyTBAStores(
             favorites: FavoritesStore(fileURL: directory.appendingPathComponent("favorites.json")),
@@ -155,7 +161,7 @@ extension Dependencies {
                 authService: authService,
                 myTBA: myTBA,
                 myTBAStores: stores,
-                pushService: MockPushService(callLog: callLog),
+                pushService: pushService,
                 reporter: reporter,
                 applicationState: { .active }
             ),

@@ -3,6 +3,7 @@ import MyTBAKit
 import TBAAuth
 import TBAUtils
 import UIKit
+import UserNotifications
 
 enum MyTBASessionError: LocalizedError {
     case signIn(any Error)
@@ -57,7 +58,27 @@ final class MyTBASessionService {
     /// a change made on the web or another device shows up without a silent push.
     func start() {
         foregroundObserver = NotificationCenter.default.addForegroundObserver { [weak self] in
-            try? await self?.refresh()
+            guard let self, authService.isSignedIn else { return }
+            // Not awaited, so it doesn't wait on the notification prompt below.
+            Task { try? await self.refresh() }
+            // Deleting the app clears this permission but not the sign-in, which is in the keychain.
+            await requestNotificationAuthorization()
+        }
+    }
+
+    // MARK: - Notification permission
+
+    func notificationAuthorizationStatus() async -> UNAuthorizationStatus {
+        await pushService.notificationAuthorizationStatus()
+    }
+
+    /// iOS only prompts if the user has never answered. Errors are recorded rather than thrown,
+    /// unlike `signIn`.
+    func requestNotificationAuthorization() async {
+        do {
+            try await pushService.requestAuthorizationForNotifications()
+        } catch {
+            reporter.record(error)
         }
     }
 
@@ -158,12 +179,6 @@ final class MyTBASessionService {
         guard applicationState() != .background else {
             return
         }
-        // Recorded rather than thrown, unlike signIn: nobody tapped anything, so
-        // there's no action to attach an alert to.
-        do {
-            try await pushService.requestAuthorizationForNotifications()
-        } catch {
-            reporter.record(error)
-        }
+        await requestNotificationAuthorization()
     }
 }
