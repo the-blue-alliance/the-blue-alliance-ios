@@ -29,9 +29,16 @@ final class PushNotificationRouter: PushNotificationRouting {
                 teamKey: teamKey,
                 dependencies: dependencies
             )
-            present(matchVC, for: matchKey)
-        case let .event(kind, eventKey, teamKey):
-            present(makeScreen(for: kind, eventKey: eventKey, teamKey: teamKey), for: eventKey)
+            present([matchVC], for: matchKey)
+        case let .event(kind, eventKey, teamKey?):
+            let teamAtEventVC = teamAtEventViewController(
+                for: kind,
+                eventKey: eventKey,
+                teamKey: teamKey
+            )
+            present([teamAtEventVC], for: eventKey)
+        case let .event(kind, eventKey, nil):
+            present(eventViewControllers(for: kind, eventKey: eventKey), for: eventKey)
         case .silentRefresh(let kind):
             // Silent pushes shouldn't normally reach the tap path, but if one
             // ever does (e.g. server misroutes one as visible), still refresh.
@@ -41,39 +48,72 @@ final class PushNotificationRouter: PushNotificationRouting {
         }
     }
 
-    private func makeScreen(
+    // The event pushes the teams tapped in its lists, so it has to be under them.
+    private func eventViewControllers(
+        for kind: PushNotificationPayload.EventKind,
+        eventKey: String
+    ) -> [UIViewController] {
+        let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
+        switch kind {
+        case .allianceSelection:
+            let alliancesVC = EventAlliancesViewController(
+                eventKey: eventKey,
+                dependencies: dependencies
+            )
+            alliancesVC.delegate = eventVC
+            return [eventVC, alliancesVC]
+        case .awards:
+            let awardsVC = EventAwardsViewController(
+                eventKey: eventKey,
+                dependencies: dependencies
+            )
+            awardsVC.delegate = eventVC
+            return [eventVC, awardsVC]
+        case .scheduleUpdated, .levelStarting:
+            eventVC.showTab(eventVC.matchesViewController)
+            return [eventVC]
+        }
+    }
+
+    private func teamAtEventViewController(
         for kind: PushNotificationPayload.EventKind,
         eventKey: String,
-        teamKey: String?
-    ) -> UIViewController {
-        guard let teamKey else {
-            let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
-            if kind == .scheduleUpdated || kind == .levelStarting {
-                eventVC.showTab(eventVC.matchesViewController)
-            }
-            return eventVC
-        }
+        teamKey: String
+    ) -> TeamAtEventViewController {
         let teamAtEventVC = TeamAtEventViewController(
             teamKey: teamKey,
             eventKey: eventKey,
             dependencies: dependencies
         )
-        if kind == .awards {
+        switch kind {
+        case .allianceSelection:
+            teamAtEventVC.showTab(teamAtEventVC.summaryViewController)
+        case .awards:
             teamAtEventVC.showTab(teamAtEventVC.awardsViewController)
+        case .scheduleUpdated, .levelStarting:
+            teamAtEventVC.showTab(teamAtEventVC.matchesViewController)
         }
         return teamAtEventVC
     }
 
-    private func present(_ viewController: UIViewController, for key: String) {
+    private func present(_ viewControllers: [UIViewController], for key: String) {
         guard let presenter = topPresenter() else {
             dependencies.reporter.log("Push routing: no presenter for \(key)")
             return
         }
-        let nav = UINavigationController(rootViewController: viewController)
-        viewController.navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .done,
-            primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) }
-        )
+        let nav = UINavigationController()
+        nav.viewControllers = viewControllers
+        for viewController in viewControllers {
+            let doneItem = UIBarButtonItem(
+                systemItem: .done,
+                primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) }
+            )
+            if viewController === viewControllers.first {
+                viewController.navigationItem.leftBarButtonItem = doneItem
+            } else {
+                viewController.navigationItem.rightBarButtonItem = doneItem
+            }
+        }
         nav.modalPresentationStyle = .formSheet
         presenter.present(nav, animated: true)
     }

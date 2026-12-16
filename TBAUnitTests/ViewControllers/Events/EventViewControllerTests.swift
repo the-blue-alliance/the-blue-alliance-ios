@@ -37,8 +37,8 @@ struct EventViewControllerTests {
         #expect(controller.rootStackView.arrangedSubviews.count == onlineCount)
     }
 
-    @Test func eventScreensArePushedWithTheirTitleAndTheEvent() {
-        let event = Event(
+    private static func event() -> Event {
+        Event(
             key: "2026casj",
             name: "Silicon Valley Regional",
             eventCode: "casj",
@@ -52,6 +52,28 @@ struct EventViewControllerTests {
             divisionKeys: [],
             parentEventKey: nil
         )
+    }
+
+    @Test func alliancesAndAwardsOpenedByKeyLoadTheEventName() async {
+        let event = Self.event()
+        let api = MockTBAAPI()
+        api.eventsByKey[event.key] = event
+        let dependencies = Dependencies.mock(api: api)
+        let screens: [UIViewController] = [
+            EventAlliancesViewController(eventKey: event.key, dependencies: dependencies),
+            EventAwardsViewController(eventKey: event.key, dependencies: dependencies),
+        ]
+        for screen in screens {
+            screen.loadViewIfNeeded()
+            for _ in 0..<200 where screen.navigationItem.subtitle == nil {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(screen.navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
+        }
+    }
+
+    @Test func eventScreensArePushedWithTheirTitleAndTheEvent() {
+        let event = Self.event()
         let screens: [(show: (EventViewController) -> Void, title: String)] = [
             ({ $0.showAlliances() }, "Alliances"),
             ({ $0.showAwards() }, "Awards"),

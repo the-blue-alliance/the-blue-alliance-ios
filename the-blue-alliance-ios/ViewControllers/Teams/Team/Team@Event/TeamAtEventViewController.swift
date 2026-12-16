@@ -12,7 +12,7 @@ class TeamAtEventViewController: ContainerViewController {
 
     var matchesViewController: MatchesViewController
 
-    private let summaryViewController: TeamSummaryViewController
+    let summaryViewController: TeamSummaryViewController
     private let statsViewController: TeamStatsViewController
     let awardsViewController: EventAwardsViewController
     private let mediaViewController: TeamMediaCollectionViewController

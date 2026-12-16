@@ -27,8 +27,8 @@ embedded in each file's `Simulator Target Bundle` key.
 | `upcoming_match` | `upcoming_match_event_scoped.apns`, `upcoming_match_team_scoped.apns` | Modal `MatchViewController` |
 | `match_score` | `match_score_event_scoped.apns`, `match_score_team_scoped.apns` | Modal `MatchViewController` |
 | `match_video` | `match_video_event_scoped.apns`, `match_video_team_scoped.apns` | Modal `MatchViewController` |
-| `alliance_selection` | `alliance_selection_event_scoped.apns`, `alliance_selection_team_scoped.apns` | Modal `EventViewController`, or `TeamAtEventViewController` with a `team_key` |
-| `awards_posted` | `awards_posted_event_scoped.apns`, `awards_posted_team_scoped.apns` | Modal `EventViewController`, or the Awards tab of `TeamAtEventViewController` with a `team_key` |
+| `alliance_selection` | `alliance_selection_event_scoped.apns`, `alliance_selection_team_scoped.apns` | Modal `EventAlliancesViewController`, or the Summary tab of `TeamAtEventViewController` with a `team_key` |
+| `awards_posted` | `awards_posted_event_scoped.apns`, `awards_posted_team_scoped.apns` | Modal `EventAwardsViewController`, or the Awards tab of `TeamAtEventViewController` with a `team_key` |
 | `schedule_updated` | `schedule_updated_event_scoped.apns` | Matches tab of a modal `EventViewController` |
 | `starting_comp_level` | `starting_comp_level_event_scoped.apns` | Matches tab of a modal `EventViewController` |
 | `update_favorites` | `update_favorites.apns` | Silent — refreshes local favorites store |
