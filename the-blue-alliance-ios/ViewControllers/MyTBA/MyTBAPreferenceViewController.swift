@@ -33,14 +33,12 @@ class MyTBAPreferenceViewController: TBATableViewController,
     private var preferencesTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
 
-    // Set while fetching current state from the server on sheet open. If the
-    // fetch fails we keep Save disabled so a stale empty toggle set can't
-    // silently wipe the user's real server-side subscriptions.
     private var isLoading: Bool = false {
         didSet {
             setNeedsUpdateProperties()
         }
     }
+    // Keeps Save disabled, so toggles that never loaded can't overwrite the real subscriptions.
     private var loadFailed: Bool = false
 
     var hasChanges: Bool {
@@ -119,7 +117,21 @@ class MyTBAPreferenceViewController: TBATableViewController,
     override func updateProperties() {
         super.updateProperties()
 
-        saveBarButtonItem.isEnabled = hasChanges && !isLoading && !loadFailed
+        let isSaveEnabled = hasChanges && !isLoading && !loadFailed
+        if isSaveEnabled != saveBarButtonItem.isEnabled,
+            let navigationBar = navigationController?.navigationBar
+        {
+            // `UIView.animate` can't fade a bar button's background, so cross-dissolve the bar.
+            UIView.transition(
+                with: navigationBar,
+                duration: 0.35,
+                options: [.transitionCrossDissolve, .allowUserInteraction]
+            ) {
+                self.saveBarButtonItem.isEnabled = isSaveEnabled
+            }
+        } else {
+            saveBarButtonItem.isEnabled = isSaveEnabled
+        }
         isModalInPresentation = hasChanges
 
         if isSaving || isLoading {
@@ -129,11 +141,7 @@ class MyTBAPreferenceViewController: TBATableViewController,
         }
     }
 
-    // The local myTBA stores are only populated when the user visits the
-    // corresponding tab in myTBA. Since this sheet can be opened directly from
-    // a team/event/match screen, pull the authoritative state from the server
-    // before letting the user edit — otherwise empty toggles could overwrite
-    // real subscriptions on Save.
+    // This can open from a team, event or match, where the local stores may be out of date.
     private func refresh() {
         guard dependencies.authService.isSignedIn else { return }
 
@@ -334,14 +342,12 @@ class MyTBAPreferenceViewController: TBATableViewController,
         return nil
     }
 
-    // Modal grouped sheet — fall back to the iOS default header rendering
-    // instead of TBATableViewController's navy-on-white tab chrome.
     override func tableView(
         _ tableView: UITableView,
         willDisplayHeaderView view: UIView,
         forSection section: Int
     ) {
-        // Intentionally not calling super.
+        // Not calling super keeps the default iOS header instead of the app's blue one.
     }
 
 }
