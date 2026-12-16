@@ -93,6 +93,18 @@ struct MyTBASessionServiceTests {
         #expect(harness.pushService.callCount == 1)
     }
 
+    @Test(arguments: [nil, "fid-1"])
+    func signInRegistersForPushAgainOnlyWithoutAFID(fid: String?) async throws {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.pushService.fid = fid
+
+        try await harness.service.signIn(with: .google, presenting: UIViewController())
+
+        let registered = harness.callLog.entries.contains("push.registerForRemoteNotifications")
+        #expect(registered == (fid == nil))
+    }
+
     @Test func canceledSignInIsNotAnErrorAndSkipsPush() async throws {
         let harness = Self.makeHarness()
         defer { try? FileManager.default.removeItem(at: harness.directory) }

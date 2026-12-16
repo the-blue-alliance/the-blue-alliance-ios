@@ -101,6 +101,10 @@ final class MyTBASessionService {
         } catch {
             throw MyTBASessionError.signIn(error)
         }
+        // Firebase doesn't retry a registration that failed at launch.
+        if pushService.fid == nil {
+            pushService.registerForRemoteNotifications(nil)
+        }
         // Not awaited, so it doesn't wait on the notification prompt below.
         Task { try? await refresh() }
 

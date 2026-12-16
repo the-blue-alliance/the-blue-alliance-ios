@@ -82,7 +82,9 @@ final class MockPushService: PushServiceProtocol {
         self.callLog = callLog
     }
 
-    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {}
+    func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {
+        callLog.append("push.registerForRemoteNotifications")
+    }
 
     @discardableResult
     func requestAuthorizationForNotifications() async throws -> Bool {
