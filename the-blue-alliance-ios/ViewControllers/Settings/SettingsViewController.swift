@@ -1,6 +1,7 @@
 import FirebaseAnalytics
 import FirebaseCrashlytics
 import TBAAPI
+import TBAAuth
 import UIKit
 import TBAUtils
 
@@ -88,6 +89,17 @@ class SettingsViewController: TBATableViewController {
         dependencies.reporter.log("Settings")
     }
 
+    override func updateProperties() {
+        super.updateProperties()
+
+        // Reading these here reloads the table when either one changes.
+        _ = (isSignedIn, isMissingNotifications)
+        tableView.reloadData()
+    }
+
+    private var isSignedIn: Bool { dependencies.authService.isSignedIn }
+    private var isMissingNotifications: Bool { dependencies.myTBASession.isMissingNotifications }
+
     // MARK: - Table View Data Source
 
     /// Sections in display order. The icon picker is dropped when the system can't switch
@@ -142,7 +154,7 @@ class SettingsViewController: TBATableViewController {
         case .experimental:
             return FeatureFlag.all.count
         case .debug:
-            return DebugRow.allCases.count
+            return isSignedIn ? DebugRow.allCases.count : 0
         }
     }
 
@@ -165,7 +177,7 @@ class SettingsViewController: TBATableViewController {
         case .experimental:
             return "Experimental"
         case .debug:
-            return "Debug"
+            return isSignedIn ? "Debug" : nil
         }
     }
 
@@ -285,7 +297,7 @@ class SettingsViewController: TBATableViewController {
             cell.selectionStyle = .none
             return cell
         case .debug:
-            let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+            let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
 
             let debugRow = DebugRow.allCases[indexPath.row]
             let titleString: String = {
@@ -297,6 +309,14 @@ class SettingsViewController: TBATableViewController {
 
             cell.accessoryType = .disclosureIndicator
             cell.textLabel?.text = titleString
+            if isMissingNotifications,
+                let badge = UIImage(systemName: "exclamationmark.circle.fill")
+            {
+                cell.detailTextLabel?.attributedText = NSAttributedString(
+                    attachment: NSTextAttachment(image: badge.withTintColor(.systemRed))
+                )
+                cell.detailTextLabel?.accessibilityLabel = "Notifications are off"
+            }
             return cell
         }
     }

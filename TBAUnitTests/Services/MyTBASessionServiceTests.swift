@@ -267,6 +267,59 @@ struct MyTBASessionServiceTests {
         #expect(await Self.waitForFavorites(harness, keys: ["frc254"]) == ["frc254"])
     }
 
+    private static func enterForeground() {
+        NotificationCenter.default.post(
+            name: UIApplication.willEnterForegroundNotification,
+            object: UIApplication.shared
+        )
+    }
+
+    @Test func comingToTheForegroundSignedInAsksForNotifications() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.authService.isSignedIn = true
+        harness.service.start()
+
+        Self.enterForeground()
+
+        for _ in 0..<200 where harness.pushService.callCount == 0 {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        // Tests run in parallel, and others post this notification too.
+        #expect(harness.pushService.callCount >= 1)
+    }
+
+    @Test func comingToTheForegroundSignedOutDoesNotAsk() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.service.start()
+
+        Self.enterForeground()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(harness.pushService.callCount == 0)
+    }
+
+    @Test func missingNotificationsNeedsASignInASubscriptionAndNoPermission() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        harness.pushService.authorizationStatus = .denied
+        harness.authService.isSignedIn = true
+        await harness.service.updateNotificationStatus()
+        #expect(!harness.service.isMissingNotifications)
+
+        Self.seedStores(harness)
+        #expect(harness.service.isMissingNotifications)
+
+        harness.authService.isSignedIn = false
+        #expect(!harness.service.isMissingNotifications)
+
+        harness.authService.isSignedIn = true
+        harness.pushService.authorizationStatus = .authorized
+        await harness.service.updateNotificationStatus()
+        #expect(!harness.service.isMissingNotifications)
+    }
+
     @Test func restoringASessionRefreshes() async {
         let harness = Self.makeHarness()
         defer { try? FileManager.default.removeItem(at: harness.directory) }

@@ -25,6 +25,17 @@ class MyTBAViewController: ContainerViewController {
     )
     private var signOutActivityIndicatorBarButtonItem =
         UIBarButtonItem.activityIndicatorBarButtonItem()
+    private lazy var subscriptionsBadgeView: UIImageView = {
+        let badgeView = UIImageView(
+            image: UIImage(
+                systemName: "exclamationmark.circle.fill",
+                withConfiguration: UIImage.SymbolConfiguration(paletteColors: [.white, .systemRed])
+            )
+        )
+        badgeView.isAccessibilityElement = true
+        badgeView.accessibilityLabel = "Notifications are off"
+        return badgeView
+    }()
     private var signInObservation: Task<Void, Never>?
 
     var isLoggingOut: Bool = false {
@@ -84,6 +95,11 @@ class MyTBAViewController: ContainerViewController {
     // MARK: - Private Methods
 
     private func styleInterface() {
+        segmentedControlView.addSubview(subscriptionsBadgeView)
+        subscriptionsBadgeView.autoAlignAxis(toSuperviewAxis: .horizontal)
+        subscriptionsBadgeView.autoPinEdge(toSuperviewSafeArea: .trailing, withInset: 24.0)
+        subscriptionsBadgeView.autoSetDimensions(to: CGSize(width: 16.0, height: 16.0))
+
         addChild(signInViewController)
 
         view.addSubview(signInView)
@@ -110,6 +126,7 @@ class MyTBAViewController: ContainerViewController {
         view.isUserInteractionEnabled = !isLoggingOut
 
         signInView.isHidden = isLoggedIn
+        subscriptionsBadgeView.isHidden = !dependencies.myTBASession.isMissingNotifications
     }
 
     // The rest of the screen follows `isSignedIn` through `updateProperties()`; this refreshes the

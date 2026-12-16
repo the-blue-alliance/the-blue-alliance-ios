@@ -4,6 +4,7 @@ import Observation
 import TBAAuth
 import TBAUtils
 import UIKit
+import UserNotifications
 
 @testable import The_Blue_Alliance
 
@@ -76,6 +77,7 @@ final class MockPushService: PushServiceProtocol {
     let callLog: CallLog
     var error: (any Error)?
     var fid: String?
+    var authorizationStatus: UNAuthorizationStatus = .authorized
     private(set) var callCount = 0
 
     init(callLog: CallLog = CallLog()) {
@@ -84,6 +86,10 @@ final class MockPushService: PushServiceProtocol {
 
     func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?) {
         callLog.append("push.registerForRemoteNotifications")
+    }
+
+    func notificationAuthorizationStatus() async -> UNAuthorizationStatus {
+        authorizationStatus
     }
 
     @discardableResult

@@ -42,6 +42,13 @@ class PhoneRootViewController: UITabBarController, RootController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func updateProperties() {
+        super.updateProperties()
+
+        tab(forIdentifier: RootType.myTBA.tabIdentifier)?.badgeValue =
+            dependencies.myTBASession.isMissingNotifications ? "!" : nil
+    }
+
     // Every tab sits under the blue bar, so the root owns the style. Deferring to the tab's
     // navigation controller would pick dark text from its default bar style.
     override var childForStatusBarStyle: UIViewController? { nil }

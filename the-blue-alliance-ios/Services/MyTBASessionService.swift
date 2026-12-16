@@ -1,8 +1,10 @@
 import Foundation
 import MyTBAKit
+import Observation
 import TBAAuth
 import TBAUtils
 import UIKit
+import UserNotifications
 
 enum MyTBASessionError: LocalizedError {
     case signIn(any Error)
@@ -25,6 +27,7 @@ enum MyTBASessionError: LocalizedError {
 /// device's push registration, notification permission, and cached favorites.
 /// This sequences those around sign-in and sign-out, so Google and Apple share
 /// one flow and `AuthService` never has to know myTBA exists.
+@Observable
 final class MyTBASessionService {
 
     private let authService: any AuthServiceProtocol
@@ -33,7 +36,9 @@ final class MyTBASessionService {
     private let pushService: any PushServiceProtocol
     private let reporter: any Reporter
     private let applicationState: @MainActor () -> UIApplication.State
-    private var foregroundObserver: NotificationCenter.ObservationToken?
+    @ObservationIgnored private var foregroundObserver: NotificationCenter.ObservationToken?
+
+    private(set) var notificationStatus: UNAuthorizationStatus?
 
     init(
         authService: any AuthServiceProtocol,
@@ -57,8 +62,34 @@ final class MyTBASessionService {
     /// a change made on the web or another device shows up without a silent push.
     func start() {
         foregroundObserver = NotificationCenter.default.addForegroundObserver { [weak self] in
-            try? await self?.refresh()
+            guard let self, authService.isSignedIn else { return }
+            // Not awaited, so it doesn't wait on the notification prompt below.
+            Task { try? await self.refresh() }
+            // Deleting the app clears this permission but not the sign-in, which is in the keychain.
+            await requestNotificationAuthorization()
         }
+    }
+
+    // MARK: - Notification permission
+
+    var isMissingNotifications: Bool {
+        guard authService.isSignedIn, !myTBAStores.subscriptions.subscriptions.isEmpty else {
+            return false
+        }
+        return notificationStatus == .denied || notificationStatus == .notDetermined
+    }
+
+    func updateNotificationStatus() async {
+        notificationStatus = await pushService.notificationAuthorizationStatus()
+    }
+
+    func requestNotificationAuthorization() async {
+        do {
+            try await pushService.requestAuthorizationForNotifications()
+        } catch {
+            reporter.record(error)
+        }
+        await updateNotificationStatus()
     }
 
     // MARK: - Refresh
@@ -115,6 +146,7 @@ final class MyTBASessionService {
         } catch {
             throw MyTBASessionError.pushAuthorization(error)
         }
+        await updateNotificationStatus()
     }
 
     func signOut() async throws {
@@ -158,12 +190,6 @@ final class MyTBASessionService {
         guard applicationState() != .background else {
             return
         }
-        // Recorded rather than thrown, unlike signIn: nobody tapped anything, so
-        // there's no action to attach an alert to.
-        do {
-            try await pushService.requestAuthorizationForNotifications()
-        } catch {
-            reporter.record(error)
-        }
+        await requestNotificationAuthorization()
     }
 }

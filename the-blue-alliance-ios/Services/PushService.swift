@@ -16,6 +16,7 @@ protocol PushServiceProtocol: AnyObject {
     /// FID, so sending it any sooner could stop pushes.
     var fid: String? { get }
     func registerForRemoteNotifications(_ completion: (((any Error)?) -> Void)?)
+    func notificationAuthorizationStatus() async -> UNAuthorizationStatus
     @discardableResult func requestAuthorizationForNotifications() async throws -> Bool
     func registerWithTBA()
     func cancelTBARegistration() async
@@ -78,6 +79,10 @@ class PushService: NSObject, PushServiceProtocol {
 }
 
 extension PushService {
+
+    func notificationAuthorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
 
     @discardableResult
     func requestAuthorizationForNotifications() async throws -> Bool {

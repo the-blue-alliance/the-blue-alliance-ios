@@ -3,6 +3,7 @@ import MyTBAKit
 import TBAAPI
 import Testing
 import UIKit
+import UserNotifications
 
 @testable import The_Blue_Alliance
 
@@ -321,6 +322,49 @@ struct MyTBATableViewControllerTests {
         window.layoutIfNeeded()
 
         #expect(await Self.waitForRows(controller.favoritesViewController, count: 0) == 0)
+    }
+
+    // MARK: - Permission banner
+
+    private static func permissionBanner(
+        _ status: UNAuthorizationStatus
+    ) async -> (banner: UIControl?, dependencies: Dependencies, controller: UIViewController) {
+        let dependencies = Dependencies.mock(authorizationStatus: status)
+        let controller = MyTBASubscriptionsViewController(dependencies: dependencies)
+        controller.loadViewIfNeeded()
+        await dependencies.myTBASession.updateNotificationStatus()
+        controller.updateProperties()
+        let banner = controller.stackView.arrangedSubviews.first as? UIControl
+        return (banner, dependencies, controller)
+    }
+
+    @Test func noPermissionBannerWhenNotificationsAreOn() async {
+        let (banner, _, _) = await Self.permissionBanner(.authorized)
+        #expect(banner == nil)
+    }
+
+    @Test func permissionBannerOpensSettingsWhenNotificationsWereDenied() async throws {
+        let (banner, dependencies, controller) = await Self.permissionBanner(.denied)
+
+        try #require(banner).sendActions(for: .touchUpInside)
+
+        let opened = (dependencies.urlOpener as! MockURLOpener).opened
+        #expect(opened.map(\.absoluteString) == [UIApplication.openNotificationSettingsURLString])
+        withExtendedLifetime(controller) {}
+    }
+
+    @Test func permissionBannerAsksWhenNotificationsWereNeverAnswered() async throws {
+        let (banner, dependencies, controller) = await Self.permissionBanner(.notDetermined)
+        let callLog = (dependencies.authService as! MockAuthService).callLog
+
+        try #require(banner).sendActions(for: .touchUpInside)
+
+        for _ in 0..<200 where !callLog.entries.contains("push.requestAuthorization") {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(callLog.entries.contains("push.requestAuthorization"))
+        #expect((dependencies.urlOpener as! MockURLOpener).opened.isEmpty)
+        withExtendedLifetime(controller) {}
     }
 
     private static func teamNumbers(in controller: MyTBATableViewController) -> [String] {
