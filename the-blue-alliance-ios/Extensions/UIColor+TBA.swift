@@ -77,6 +77,12 @@ extension UIColor {
         )
     }
 
+    class var segmentedControlBackgroundColor: UIColor {
+        // Any lighter and the white titles fall below 4.5:1 contrast.
+        let lightModeColor = UIColor.white.withAlphaComponent(0.15)
+        return dynamicColor(lightModeColor, lightModeColor, UIColor.clear, UIColor.clear)
+    }
+
     class var segmentedControlSelectedColor: UIColor {
         return dynamicColor(
             UIColor.darkModePrimaryBlue,
@@ -90,9 +96,7 @@ extension UIColor {
         return dynamicColor(UIColor.white, UIColor.white, UIColor.systemGray5, UIColor.systemGray5)
     }
 
-    // NOTE: Match Summary Background Colors don't really follow "high contrast" guidelines - they're used to color block information,
-    // so instead of creating a higher contrast with the text they're used with, they're higher value colors to create a better contrast
-    // between each otehr.
+    // In high contrast, the match colors stand out more from each other, not from their text.
 
     class var redAllianceBackgroundColor: UIColor {
         let lightModeColor = UIColor.colorWithRGB(rgbValue: 0xFFEEEE)

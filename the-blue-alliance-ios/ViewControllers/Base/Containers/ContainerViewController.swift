@@ -5,9 +5,7 @@ import UIKit
 import PureLayout
 
 protocol Navigatable {
-    // Protocol to allow container views to show right bar button items in their container view
     var additionalRightBarButtonItems: [UIBarButtonItem] { get }
-    // Pinned between the segmented control and the list while this child is selected.
     var containerAccessoryView: UIView? { get }
 }
 
@@ -35,8 +33,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
         }
     }
 
-    // What `updateProperties()` puts on the right of the bar, ahead of the selected tab's items.
-    // Override to derive the buttons from observable state; reads here are tracked.
+    // Read inside `updateProperties()`, so overrides can use observable state and stay current.
     var currentRightBarButtonItems: [UIBarButtonItem] {
         rightBarButtonItems
     }
@@ -61,7 +58,6 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     private let viewControllers: [any ContainableViewController]
     private var shownAccessoryView: UIView?
     lazy var rootStackView: UIStackView = {
-        // Skip the segmented control when there's nothing to switch between
         var arrangedSubviews = [containerView]
         if segmentedControl.numberOfSegments > 1 {
             arrangedSubviews.insert(segmentedControlView, at: 0)
@@ -114,9 +110,8 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
             [.foregroundColor: UIColor.white],
             for: .selected
         )
-        // A white title needs a pill darker than the strip. It also survives the glass touch
-        // lens, which can stay parked over the selection after a drag along the control.
         segmentedControl.selectedSegmentTintColor = UIColor.segmentedControlSelectedColor
+        segmentedControl.backgroundColor = UIColor.segmentedControlBackgroundColor
 
         super.init(nibName: nil, bundle: nil)
 
@@ -135,13 +130,11 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // The navigation bar is transparent. The blue behind it is this view showing through,
-        // which is why the bar's text is white.
+        // Shows through the transparent navigation bar.
         view.backgroundColor = UIColor.navigationBarTintColor
         view.addSubview(rootStackView)
 
         rootStackView.autoPinEdge(toSuperviewSafeArea: .top)
-        // Pin our stack view underneath the safe area to extend underneath the home bar on notch phones
         rootStackView.autoPinEdgesToSuperviewEdges(with: .zero, excludingEdge: .top)
 
         setNeedsUpdateProperties()
@@ -169,11 +162,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
 
-        // TODO: Consider... if a view is presented over top of the current view but no action is taken
-        // We don't want to cancel refreshes in that situation
-        // TODO: Consider only canceling if we're moving backwards or sideways in the view hierarchy, if we have
-        // access to that information. Ex: Teams -> Team, we don't need to cancel the teams refresh
-        // https://github.com/the-blue-alliance/the-blue-alliance-ios/issues/176
+        // Going forward or presenting over this screen shouldn't cancel its refreshes.
         if isMovingFromParent {
             cancelRefreshes()
         }
@@ -205,13 +194,12 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     func showOfflineEventMessage(shouldShow: Bool, animated: Bool = true) {
         if shouldShow {
             if !rootStackView.arrangedSubviews.contains(offlineEventView) {
-                // Animate our down events view in
                 if animated {
                     offlineEventView.isHidden = true
                 }
                 rootStackView.addArrangedSubview(offlineEventView)
                 if animated {
-                    // iOS animation timing magic number
+                    // Matches the duration of iOS's own push and present animations.
                     UIView.animate(withDuration: 0.35) {
                         self.offlineEventView.isHidden = false
                     }
@@ -247,7 +235,6 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
 
     // MARK: - Private Methods
 
-    // Before the view loads there's nothing to update; `viewDidLoad` schedules the first pass.
     private func setNeedsNavigationItemUpdate() {
         guard isViewLoaded else { return }
         setNeedsUpdateProperties()
@@ -260,8 +247,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
         setNeedsUpdateProperties()
     }
 
-    // Tabs join the hierarchy the first time they're shown, so opening a screen doesn't build
-    // every tab behind it.
+    // Tabs are added when first shown, so opening a screen doesn't load all of them.
     private func show(_ shownViewController: any ContainableViewController) {
         if shownViewController.parent !== self {
             addChild(shownViewController)
@@ -291,7 +277,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     }
 
     private func cancelRefreshes() {
-        // Tabs that were never shown have nothing to cancel, and touching them would load their views.
+        // Canceling a tab that was never shown would load its view.
         for viewController in viewControllers where viewController.currentRefreshTask != nil {
             viewController.cancelRefresh()
         }
