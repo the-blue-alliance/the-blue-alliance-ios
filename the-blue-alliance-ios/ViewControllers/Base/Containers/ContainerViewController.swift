@@ -110,8 +110,6 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
             [.foregroundColor: UIColor.white],
             for: .selected
         )
-        // Must be darker than the strip to keep the white title readable, even under the glass
-        // lens that can stay over the selection after a drag.
         segmentedControl.selectedSegmentTintColor = UIColor.segmentedControlSelectedColor
         segmentedControl.backgroundColor = UIColor.segmentedControlBackgroundColor
 
@@ -164,6 +162,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
 
+        // Going forward or presenting over this screen shouldn't cancel its refreshes.
         if isMovingFromParent {
             cancelRefreshes()
         }
@@ -200,6 +199,7 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
                 }
                 rootStackView.addArrangedSubview(offlineEventView)
                 if animated {
+                    // Matches the duration of iOS's own push and present animations.
                     UIView.animate(withDuration: 0.35) {
                         self.offlineEventView.isHidden = false
                     }
