@@ -21,11 +21,17 @@ enum EventState {
         case .event(let event): return event
         }
     }
+
+    func nameWithYear(_ name: String?) -> String? {
+        guard let name, !name.isEmpty else { return nil }
+        return key.year.map { "\($0) \(name)" } ?? name
+    }
 }
 
 class EventViewController: MyTBAContainerViewController {
 
     private var state: EventState
+    private let eventName: String?
 
     private(set) var infoViewController: EventInfoViewController
     private(set) var teamsViewController: EventTeamsViewController
@@ -44,6 +50,7 @@ class EventViewController: MyTBAContainerViewController {
 
     private init(state: EventState, eventName: String?, dependencies: Dependencies) {
         self.state = state
+        self.eventName = eventName
 
         switch state {
         case .key(let eventKey):
@@ -75,19 +82,17 @@ class EventViewController: MyTBAContainerViewController {
             )
         }
 
-        let navTitle = state.event?.friendlyNameWithYear ?? state.key
         super.init(
             subscribableModel: EventSubscribable(modelKey: state.key),
             viewControllers: [
                 infoViewController, teamsViewController, rankingsViewController,
                 matchesViewController,
             ],
-            navigationTitle: navTitle,
             segmentedControlTitles: ["Info", "Teams", "Rankings", "Matches"],
             dependencies: dependencies
         )
 
-        title = navTitle
+        updateTitles()
 
         infoViewController.delegate = self
         teamsViewController.delegate = self
@@ -107,10 +112,14 @@ class EventViewController: MyTBAContainerViewController {
         Task {
             if let fetched = try? await api.event(key: state.key) {
                 state = .event(fetched)
-                title = fetched.friendlyNameWithYear
-                navigationTitle = fetched.friendlyNameWithYear
+                updateTitles()
             }
         }
+    }
+
+    private func updateTitles() {
+        title = state.event?.friendlyNameWithYear ?? state.nameWithYear(eventName) ?? "Event"
+        navigationTitle = title
     }
 
     override func viewWillAppear(_ animated: Bool) {

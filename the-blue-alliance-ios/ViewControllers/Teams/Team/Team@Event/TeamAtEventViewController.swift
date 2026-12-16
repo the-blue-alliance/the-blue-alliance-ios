@@ -81,18 +81,8 @@ class TeamAtEventViewController: ContainerViewController {
         super.viewDidLoad()
 
         Task {
-            // Task handles instead of async let, see #996.
-            let eventHandle = Task { try? await self.dependencies.api.event(key: self.eventKey) }
-            let teamHandle = Task { try? await self.dependencies.api.team(key: self.teamKey) }
-
-            let team = await teamHandle.value
-            let event = await eventHandle.value
-
-            if let team {
-                self.navigationTitle = team.teamNumberNickname
-            }
-            if let event {
-                self.navigationSubtitle = "@ \(event.friendlyNameWithYear)"
+            if let event = try? await api.event(key: eventKey) {
+                navigationSubtitle = "@ \(event.friendlyNameWithYear)"
             }
         }
     }

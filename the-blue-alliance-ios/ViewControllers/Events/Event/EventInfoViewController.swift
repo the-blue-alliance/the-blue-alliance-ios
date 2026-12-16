@@ -245,8 +245,7 @@ class EventInfoViewController: TBATableViewController, Refreshable {
         let cell = tableView.dequeueReusableCell(indexPath: indexPath) as InfoTableViewCell
         if let event = state.event {
             cell.viewModel = InfoCellViewModel(event: event)
-        } else if let eventName, !eventName.isEmpty {
-            let name = state.key.year.map { "\($0) \(eventName)" } ?? eventName
+        } else if let name = state.nameWithYear(eventName) {
             cell.viewModel = InfoCellViewModel(nameString: name, subtitleStrings: [])
         } else {
             cell.viewModel = InfoCellViewModel(nameString: state.key, subtitleStrings: [])

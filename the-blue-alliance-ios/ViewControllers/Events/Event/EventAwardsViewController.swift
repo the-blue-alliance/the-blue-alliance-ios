@@ -7,7 +7,8 @@ import TBAUtils
 
 class EventAwardsViewController: TBATableViewController, Refreshable {
 
-    private let eventKey: EventKey
+    private var state: EventState
+    private var eventKey: EventKey { state.key }
     private let teamKey: String?
 
     private lazy var dataSource: TableViewDataSource<String, Award> = makeDataSource()
@@ -16,20 +17,20 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    init(eventKey: EventKey, teamKey: String? = nil, dependencies: Dependencies) {
-        self.eventKey = eventKey
-        self.teamKey = teamKey
-
-        super.init(dependencies: dependencies)
-
-        navigationItem.title = "Awards"
+    convenience init(eventKey: EventKey, teamKey: String? = nil, dependencies: Dependencies) {
+        self.init(state: .key(eventKey), teamKey: teamKey, dependencies: dependencies)
     }
 
-    /// The event's awards as their own screen, rather than a team's awards as a Team@Event tab.
     convenience init(event: Event, dependencies: Dependencies) {
-        self.init(eventKey: event.key, dependencies: dependencies)
+        self.init(state: .event(event), teamKey: nil, dependencies: dependencies)
+    }
 
-        navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+    private init(state: EventState, teamKey: String?, dependencies: Dependencies) {
+        self.state = state
+        self.teamKey = teamKey
+        super.init(dependencies: dependencies)
+
+        updateTitles()
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -44,15 +45,21 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
         tableView.registerReusableCell(AwardTableViewCell.self)
         tableView.dataSource = dataSource
 
-        if teamKey == nil, navigationItem.subtitle == nil {
-            loadSubtitle()
+        if teamKey == nil, state.event == nil {
+            loadEvent()
         }
     }
 
-    private func loadSubtitle() {
+    private func updateTitles() {
+        navigationItem.title = "Awards"
+        navigationItem.subtitle = state.event.map { "@ \($0.friendlyNameWithYear)" }
+    }
+
+    private func loadEvent() {
         Task {
             if let event = try? await api.event(key: eventKey) {
-                navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+                state = .event(event)
+                updateTitles()
             }
         }
     }

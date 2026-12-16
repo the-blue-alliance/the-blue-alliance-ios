@@ -12,23 +12,26 @@ nonisolated private struct AllianceRow: Hashable {
 
 class EventAlliancesViewController: TBATableViewController, Refreshable {
 
-    private let eventKey: EventKey
+    private var state: EventState
+    private var eventKey: EventKey { state.key }
     private var alliances: [EliminationAlliance] = []
     private lazy var dataSource: TableViewDataSource<String, AllianceRow> = makeDataSource()
 
     // MARK: - Init
 
-    init(eventKey: EventKey, dependencies: Dependencies) {
-        self.eventKey = eventKey
-        super.init(dependencies: dependencies)
-
-        navigationItem.title = "Alliances"
+    convenience init(eventKey: EventKey, dependencies: Dependencies) {
+        self.init(state: .key(eventKey), dependencies: dependencies)
     }
 
     convenience init(event: Event, dependencies: Dependencies) {
-        self.init(eventKey: event.key, dependencies: dependencies)
+        self.init(state: .event(event), dependencies: dependencies)
+    }
 
-        navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+    private init(state: EventState, dependencies: Dependencies) {
+        self.state = state
+        super.init(dependencies: dependencies)
+
+        updateTitles()
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -45,15 +48,21 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
         tableView.rowHeight = 44
         tableView.dataSource = dataSource
 
-        if navigationItem.subtitle == nil {
-            loadSubtitle()
+        if state.event == nil {
+            loadEvent()
         }
     }
 
-    private func loadSubtitle() {
+    private func updateTitles() {
+        navigationItem.title = "Alliances"
+        navigationItem.subtitle = state.event.map { "@ \($0.friendlyNameWithYear)" }
+    }
+
+    private func loadEvent() {
         Task {
             if let event = try? await api.event(key: eventKey) {
-                navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+                state = .event(event)
+                updateTitles()
             }
         }
     }

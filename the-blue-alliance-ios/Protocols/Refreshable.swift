@@ -166,14 +166,14 @@ extension Refreshable {
             switch refreshView {
             case let tableView as UITableView: tableView.backgroundView
             case let collectionView as UICollectionView: collectionView.backgroundView
-            default: nil
+            default: (self as? TBAViewController)?.backgroundView
             }
         }
         set {
             switch refreshView {
             case let tableView as UITableView: tableView.backgroundView = newValue
             case let collectionView as UICollectionView: collectionView.backgroundView = newValue
-            default: break
+            default: (self as? TBAViewController)?.backgroundView = newValue
             }
         }
     }

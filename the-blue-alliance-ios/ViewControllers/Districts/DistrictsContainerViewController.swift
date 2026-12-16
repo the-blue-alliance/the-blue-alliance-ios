@@ -27,7 +27,6 @@ class DistrictsContainerViewController: ContainerViewController {
             dependencies: dependencies
         )
 
-        navigationItem.backButtonTitle = RootType.districts.title
         tabBarItem.image = RootType.districts.icon
 
         rightBarButtonItems = [UIBarButtonItem(pill: yearButton)]

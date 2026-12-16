@@ -25,6 +25,7 @@ enum MatchState {
 class MatchViewController: ContainerViewController {
 
     private var state: MatchState
+    private var event: Event?
     private let teamKey: String?
 
     private(set) var infoViewController: MatchInfoViewController
@@ -68,14 +69,13 @@ class MatchViewController: ContainerViewController {
             )
         }
 
-        let navTitle = state.match?.friendlyName(playoffType: nil) ?? state.key
         super.init(
             viewControllers: [infoViewController, breakdownViewController],
-            navigationTitle: navTitle,
-            navigationSubtitle: nil,
             segmentedControlTitles: ["Info", "Breakdown"],
             dependencies: dependencies
         )
+
+        updateTitles()
 
         infoViewController.matchSummaryDelegate = self
     }
@@ -111,12 +111,16 @@ class MatchViewController: ContainerViewController {
 
             if let match {
                 self.state = .match(match)
-                self.navigationTitle = match.friendlyName(playoffType: event?.playoffTypeEnum)
             }
-            if let event {
-                self.navigationSubtitle = "@ \(event.friendlyNameWithYear)"
-            }
+            self.event = event
+            self.updateTitles()
         }
+    }
+
+    private func updateTitles() {
+        navigationTitle =
+            state.match?.friendlyName(playoffType: event?.playoffTypeEnum) ?? "Match"
+        navigationSubtitle = event.map { "@ \($0.friendlyNameWithYear)" }
     }
 
 }

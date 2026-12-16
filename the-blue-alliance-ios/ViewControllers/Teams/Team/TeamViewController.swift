@@ -227,7 +227,6 @@ class TeamViewController: HeaderContainerViewController {
 
             if let team = await teamHandle.value {
                 self.state = .team(team)
-                self.navigationTitle = team.teamNumberNickname
             }
 
             // Avatar fetch is awaited inline below so the header reveals
