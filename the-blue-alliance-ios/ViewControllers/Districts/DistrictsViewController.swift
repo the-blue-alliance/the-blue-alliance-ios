@@ -11,7 +11,7 @@ class DistrictsViewController: TBATableViewController, Refreshable {
     weak var delegate: (any DistrictsViewControllerDelegate)?
     var year: Int {
         didSet {
-            if oldValue == year { return }
+            guard oldValue != year else { return }
             apply([])
             refresh()
         }

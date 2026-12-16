@@ -6,7 +6,7 @@ class TeamEventsViewController: EventsListViewController, EventsList {
     private let teamKey: String
     var year: Int? {
         didSet {
-            if oldValue == year { return }
+            guard oldValue != year else { return }
             applyEvents([])
             refresh()
         }

@@ -44,10 +44,9 @@ class TeamMediaCollectionViewController: TBACollectionViewController {
 
     var year: Int? {
         didSet {
-            if oldValue != year {
-                applyMedia([])
-                refresh()
-            }
+            guard oldValue != year else { return }
+            applyMedia([])
+            refresh()
         }
     }
 
