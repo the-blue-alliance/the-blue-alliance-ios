@@ -29,10 +29,13 @@ embedded in each file's `Simulator Target Bundle` key.
 | `match_video` | `match_video_event_scoped.apns`, `match_video_team_scoped.apns` | Modal `MatchViewController` |
 | `alliance_selection` | `alliance_selection_event_scoped.apns`, `alliance_selection_team_scoped.apns` | Modal `EventViewController`, or `TeamAtEventViewController` with a `team_key` |
 | `awards_posted` | `awards_posted_event_scoped.apns`, `awards_posted_team_scoped.apns` | Modal `EventViewController`, or the Awards tab of `TeamAtEventViewController` with a `team_key` |
+| `schedule_updated` | `schedule_updated_event_scoped.apns` | Matches tab of a modal `EventViewController` |
+| `starting_comp_level` | `starting_comp_level_event_scoped.apns` | Matches tab of a modal `EventViewController` |
 | `update_favorites` | `update_favorites.apns` | Silent — refreshes local favorites store |
 | `update_subscriptions` | `update_subscriptions.apns` | Silent — refreshes local subscriptions store |
 
-The visible types each ship in two flavors. `*_team_scoped.apns` includes
+Most visible types ship in two flavors. The server only sends `schedule_updated`
+and `starting_comp_level` to event subscribers. `*_team_scoped.apns` includes
 `team_key: "frc2337"`, mirroring a push that fired because the user
 subscribed to a **team**. `*_event_scoped.apns` omits `team_key`, mirroring
 a push that fired because the user subscribed to an **event** or to the

@@ -60,6 +60,16 @@ struct PushNotificationRouterTests {
         #expect(teamAtEvent.currentViewController() === teamAtEvent.awardsViewController)
     }
 
+    @Test(arguments: ["schedule_updated", "starting_comp_level"])
+    func scheduleNotificationsOpenTheEventsMatches(type: String) throws {
+        let screen = try Self.screenOpened(by: [
+            "notification_type": type,
+            "event_key": "2025micmp4",
+        ])
+        let event = try #require(screen as? EventViewController)
+        #expect(event.currentViewController() === event.matchesViewController)
+    }
+
     @Test func aNotificationMissingItsEventOpensNothing() throws {
         let screen = try Self.screenOpened(by: ["notification_type": "awards_posted"])
         #expect(screen == nil)

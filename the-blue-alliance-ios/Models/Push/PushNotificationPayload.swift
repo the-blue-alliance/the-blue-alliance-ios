@@ -22,6 +22,8 @@ enum PushNotificationPayload: Codable, Equatable {
     enum EventKind: String, Codable {
         case allianceSelection = "alliance_selection"
         case awards = "awards_posted"
+        case scheduleUpdated = "schedule_updated"
+        case levelStarting = "starting_comp_level"
     }
 
     enum SilentKind: String, Codable {

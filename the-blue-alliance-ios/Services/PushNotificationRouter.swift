@@ -47,7 +47,11 @@ final class PushNotificationRouter: PushNotificationRouting {
         teamKey: String?
     ) -> UIViewController {
         guard let teamKey else {
-            return EventViewController(eventKey: eventKey, dependencies: dependencies)
+            let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
+            if kind == .scheduleUpdated || kind == .levelStarting {
+                eventVC.showTab(eventVC.matchesViewController)
+            }
+            return eventVC
         }
         let teamAtEventVC = TeamAtEventViewController(
             teamKey: teamKey,

@@ -1,0 +1,12 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "MICMP4 Schedule Updated",
+      "body": "The FIM State Championship - Aptiv Division match schedule has been updated. The next match starts at 9:00 EDT."
+    },
+    "sound": "default"
+  },
+  "notification_type": "schedule_updated",
+  "event_key": "2025micmp4"
+}
