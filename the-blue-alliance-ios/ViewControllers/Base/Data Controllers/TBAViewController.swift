@@ -12,6 +12,7 @@ class TBAViewController: UIViewController, Alertable, DependenciesProviding, Nav
         let scrollView = UIScrollView(forAutoLayout: ())
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.backgroundColor = UIColor.clear
+        scrollView.topEdgeEffect.isHidden = true
         return scrollView
     }()
 

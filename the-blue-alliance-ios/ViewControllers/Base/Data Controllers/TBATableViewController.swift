@@ -47,6 +47,8 @@ class TBATableViewController: UITableViewController, Alertable, DependenciesProv
 
         tableView.sectionHeaderTopPadding = 0
         tableView.contentInsetAdjustmentBehavior = .automatic
+        // The effect fades the blue bar to white and turns the status bar black.
+        tableView.topEdgeEffect.isHidden = true
 
         // The navigation bar is transparent. A screen pushed directly under it paints the blue
         // behind it here; inside a container the safe area top is zero and this has no height.
@@ -54,6 +56,8 @@ class TBATableViewController: UITableViewController, Alertable, DependenciesProv
         let barBackdrop = UIView()
         barBackdrop.backgroundColor = UIColor.navigationBarTintColor
         barBackdrop.translatesAutoresizingMaskIntoConstraints = false
+        // Section headers are added later, so they'd scroll over the bar.
+        barBackdrop.layer.zPosition = 1
         tableView.addSubview(barBackdrop)
         NSLayoutConstraint.activate([
             barBackdrop.topAnchor.constraint(equalTo: tableView.frameLayoutGuide.topAnchor),
