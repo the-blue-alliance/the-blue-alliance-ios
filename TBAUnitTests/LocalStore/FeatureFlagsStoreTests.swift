@@ -5,42 +5,42 @@ import Testing
 
 struct FeatureFlagsStoreTests {
 
-    @Test(arguments: FeatureFlag.allCases)
-    func everyFlagDefaultsOff(flag: FeatureFlag) {
+    private static let flag = FeatureFlag(
+        name: "feature",
+        title: "Feature",
+        requiresRelaunch: false
+    )
+
+    @Test func flagsDefaultOff() {
         let store = FeatureFlagsStore(defaults: UserDefaults(suiteName: UUID().uuidString)!)
-        #expect(store.isEnabled(flag) == false)
+        #expect(store.isEnabled(Self.flag) == false)
     }
 
     @Test func flagRoundTripsThroughDefaultsUnderItsKey() {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let store = FeatureFlagsStore(defaults: defaults)
 
-        store.setEnabled(true, for: .dashboard)
-        #expect(store.isEnabled(.dashboard) == true)
-        #expect(FeatureFlagsStore(defaults: defaults).isEnabled(.dashboard) == true)
-        #expect(defaults.bool(forKey: "kTBAFeatureFlag.dashboard") == true)
+        store.setEnabled(true, for: Self.flag)
+        #expect(store.isEnabled(Self.flag) == true)
+        #expect(FeatureFlagsStore(defaults: defaults).isEnabled(Self.flag) == true)
+        #expect(defaults.bool(forKey: "kTBAFeatureFlag.feature") == true)
 
-        store.setEnabled(false, for: .dashboard)
-        #expect(FeatureFlagsStore(defaults: defaults).isEnabled(.dashboard) == false)
+        store.setEnabled(false, for: Self.flag)
+        #expect(FeatureFlagsStore(defaults: defaults).isEnabled(Self.flag) == false)
     }
 
     @Test func pruneDropsRetiredFlagsAndLeavesEverythingElse() {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let store = FeatureFlagsStore(defaults: defaults)
-        store.setEnabled(true, for: .dashboard)
-        defaults.set(true, forKey: "kTBAFeatureFlag.retiredFeature")
+        store.setEnabled(true, for: Self.flag)
+        defaults.set(true, forKey: "kTBAFeatureFlag.dashboard")
         defaults.set("bypass", forKey: "kTBACachePolicy")
 
-        store.pruneRetiredFlags()
+        store.pruneRetiredFlags(keeping: [Self.flag])
 
-        #expect(store.isEnabled(.dashboard) == true)
-        #expect(defaults.object(forKey: "kTBAFeatureFlag.retiredFeature") == nil)
+        #expect(store.isEnabled(Self.flag) == true)
+        #expect(defaults.object(forKey: "kTBAFeatureFlag.dashboard") == nil)
         #expect(defaults.string(forKey: "kTBACachePolicy") == "bypass")
-    }
-
-    @Test func dashboardNeedsARelaunch() {
-        #expect(FeatureFlag.dashboard.requiresRelaunch)
-        #expect(FeatureFlag.dashboard.title == "Dashboard")
     }
 
 }

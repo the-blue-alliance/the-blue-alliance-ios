@@ -60,8 +60,6 @@
 		5EC0D41A2C26070100000020 /* ViewControllers/Search/SearchContainerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C2607010000001F /* ViewControllers/Search/SearchContainerTests.swift */; };
 		5EC0D41A2C26150100000002 /* ViewControllers/Base/ContainerViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26150100000001 /* ViewControllers/Base/ContainerViewControllerTests.swift */; };
 		5EC0D41A2C26090100000002 /* FeatureFlagsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26090100000001 /* FeatureFlagsStore.swift */; };
-		5EC0D41A2C26090200000002 /* DashboardContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26090200000001 /* DashboardContainerViewController.swift */; };
-		5EC0D41A2C26090300000002 /* DashboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26090300000001 /* DashboardViewController.swift */; };
 		5EC0D41A2C26090400000002 /* LocalStore/FeatureFlagsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26090400000001 /* LocalStore/FeatureFlagsStoreTests.swift */; };
 		5EC0D41A2C26111700000002 /* LocalStore/MyTBALocalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26111700000001 /* LocalStore/MyTBALocalStoreTests.swift */; };
 		5EC0D41A2C26090500000002 /* ViewControllers/Root/PhoneRootViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26090500000001 /* ViewControllers/Root/PhoneRootViewControllerTests.swift */; };
@@ -292,8 +290,6 @@
 		5EC0D41A2C2607010000001F /* ViewControllers/Search/SearchContainerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Search/SearchContainerTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26150100000001 /* ViewControllers/Base/ContainerViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Base/ContainerViewControllerTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26090100000001 /* FeatureFlagsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlagsStore.swift; sourceTree = "<group>"; };
-		5EC0D41A2C26090200000001 /* DashboardContainerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardContainerViewController.swift; sourceTree = "<group>"; };
-		5EC0D41A2C26090300000001 /* DashboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewController.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26090400000001 /* LocalStore/FeatureFlagsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore/FeatureFlagsStoreTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26111700000001 /* LocalStore/MyTBALocalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStore/MyTBALocalStoreTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26090500000001 /* ViewControllers/Root/PhoneRootViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Root/PhoneRootViewControllerTests.swift; sourceTree = "<group>"; };
@@ -525,15 +521,6 @@
 			path = Push;
 			sourceTree = "<group>";
 		};
-		5EC0D41A2C26090600000001 /* Dashboard */ = {
-			isa = PBXGroup;
-			children = (
-				5EC0D41A2C26090200000001 /* DashboardContainerViewController.swift */,
-				5EC0D41A2C26090300000001 /* DashboardViewController.swift */,
-			);
-			path = Dashboard;
-			sourceTree = "<group>";
-		};
 		921F609723CD4DE000FE633B /* Breakdown */ = {
 			isa = PBXGroup;
 			children = (
@@ -686,7 +673,6 @@
 				92942DB51E215B34008E79CA /* MyTBA */,
 				92A321C5214EF81700FDADFB /* Settings */,
 				92FF10F221A61AC2003BC5C4 /* Match */,
-				5EC0D41A2C26090600000001 /* Dashboard */,
 			);
 			path = ViewControllers;
 			sourceTree = "<group>";
@@ -1363,8 +1349,6 @@
 				5EC0D41A2C26041600000004 /* MyTBALocalStore.swift in Sources */,
 				5EC0D41A2C26042100000002 /* NotificationStore.swift in Sources */,
 				5EC0D41A2C26090100000002 /* FeatureFlagsStore.swift in Sources */,
-				5EC0D41A2C26090200000002 /* DashboardContainerViewController.swift in Sources */,
-				5EC0D41A2C26090300000002 /* DashboardViewController.swift in Sources */,
 				5EC0D41A2C26042100000004 /* JSONFileStore.swift in Sources */,
 				5EC0D41A2C26041F00000002 /* AppGroup.swift in Sources */,
 				5EC0D41A2C26041B00000002 /* PushNotificationPayload.swift in Sources */,

@@ -98,7 +98,8 @@ class SettingsViewController: TBATableViewController {
         return SettingsSection.allCases.filter { section in
             switch section {
             case .icons: return canSwitchIcons
-            case .experimental: return Self.showsExperimentalFeatures
+            case .experimental:
+                return Self.showsExperimentalFeatures && !FeatureFlag.all.isEmpty
             default: return true
             }
         }
@@ -139,7 +140,7 @@ class SettingsViewController: TBATableViewController {
         case .privacy:
             return PrivacyRow.allCases.count
         case .experimental:
-            return FeatureFlag.allCases.count
+            return FeatureFlag.all.count
         case .debug:
             return DebugRow.allCases.count
         }
@@ -268,7 +269,7 @@ class SettingsViewController: TBATableViewController {
             cell.selectionStyle = .none
             return cell
         case .experimental:
-            let flag = FeatureFlag.allCases[indexPath.row]
+            let flag = FeatureFlag.all[indexPath.row]
             let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
             let toggle = UISwitch()
             cell.textLabel?.text = flag.title

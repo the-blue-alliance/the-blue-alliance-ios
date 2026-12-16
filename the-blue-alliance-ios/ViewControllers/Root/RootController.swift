@@ -2,7 +2,6 @@ import Foundation
 import UIKit
 
 enum RootType: CaseIterable {
-    case dashboard
     case events
     case teams
     case districts
@@ -13,8 +12,6 @@ enum RootType: CaseIterable {
 
     var title: String {
         switch self {
-        case .dashboard:
-            return "Home"
         case .events:
             return "Events"
         case .teams:
@@ -34,8 +31,6 @@ enum RootType: CaseIterable {
 
     var icon: UIImage? {
         switch self {
-        case .dashboard:
-            return UIImage.homeIcon
         case .events:
             return UIImage.eventIcon
         case .teams:
@@ -55,8 +50,6 @@ enum RootType: CaseIterable {
 
     var tabIdentifier: String {
         switch self {
-        case .dashboard:
-            return "tab.dashboard"
         case .events:
             return "tab.events"
         case .teams:
@@ -77,21 +70,10 @@ enum RootType: CaseIterable {
     // Search is last so the tab bar renders it as its own trailing pill. On iPhone the bar
     // has five slots and the pill is not exempt from overflow, so at most four tabs sit
     // beside it. Everything else lives behind our own More tab, which keeps the count fixed
-    // no matter how many sections are added. Which four make the bar in dashboard mode is a
-    // product call; for now Dashboard takes myTBA's slot.
-    static func tabs(dashboardEnabled: Bool) -> [RootType] {
-        if dashboardEnabled {
-            return [.dashboard, .events, .districts, .more, .search]
-        }
-        return [.events, .districts, .myTBA, .more, .search]
-    }
+    // no matter how many sections are added.
+    static let tabs: [RootType] = [.events, .districts, .myTBA, .more, .search]
 
-    static func moreItems(dashboardEnabled: Bool) -> [RootType] {
-        if dashboardEnabled {
-            return [.teams, .myTBA, .settings]
-        }
-        return [.teams, .settings]
-    }
+    static let moreItems: [RootType] = [.teams, .settings]
 
 }
 
@@ -101,10 +83,6 @@ protocol RootController {
 }
 
 extension RootController {
-
-    var dashboardViewController: DashboardContainerViewController {
-        return DashboardContainerViewController(dependencies: dependencies)
-    }
 
     var eventsViewController: EventsContainerViewController {
         return EventsContainerViewController(dependencies: dependencies)
@@ -134,16 +112,13 @@ extension RootController {
     }
 
     var moreViewController: MoreViewController {
-        let dashboardEnabled = dependencies.appSettings.featureFlags.isEnabled(.dashboard)
-        return MoreViewController(items: RootType.moreItems(dashboardEnabled: dashboardEnabled)) {
+        return MoreViewController(items: RootType.moreItems) {
             self.makeRootViewController(for: $0)
         }
     }
 
     func makeRootViewController(for type: RootType) -> UIViewController {
         switch type {
-        case .dashboard:
-            return dashboardViewController
         case .events:
             return eventsViewController
         case .teams:
