@@ -5,10 +5,6 @@ import TBAAPI
 import UIKit
 import TBAUtils
 
-protocol EventAlliancesViewControllerDelegate: AnyObject {
-    func teamSelected(teamKey: String)
-}
-
 nonisolated private struct AllianceRow: Hashable {
     let number: Int
     let alliance: EliminationAlliance
@@ -19,8 +15,6 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
     private let eventKey: EventKey
     private var alliances: [EliminationAlliance] = []
     private lazy var dataSource: TableViewDataSource<String, AllianceRow> = makeDataSource()
-
-    weak var delegate: (any EventAlliancesViewControllerDelegate)?
 
     // MARK: - Init
 
@@ -70,6 +64,15 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
         dependencies.reporter.log("Event Alliances: \(eventKey)")
     }
 
+    func teamSelected(teamKey: String) {
+        let teamAtEventViewController = TeamAtEventViewController(
+            teamKey: teamKey,
+            eventKey: eventKey,
+            dependencies: dependencies
+        )
+        navigationController?.pushViewController(teamAtEventViewController, animated: true)
+    }
+
     // MARK: Table View Data Source
 
     private func makeDataSource() -> TableViewDataSource<String, AllianceRow> {
@@ -82,7 +85,7 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
                 allianceNumber: row.number
             )
             cell.teamKeySelected = { [weak self] (teamKey) in
-                self?.delegate?.teamSelected(teamKey: teamKey)
+                self?.teamSelected(teamKey: teamKey)
             }
             return cell
         }

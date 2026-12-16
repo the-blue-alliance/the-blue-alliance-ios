@@ -29,16 +29,16 @@ final class PushNotificationRouter: PushNotificationRouting {
                 teamKey: teamKey,
                 dependencies: dependencies
             )
-            present([matchVC], for: matchKey)
+            present(matchVC, for: matchKey)
         case let .event(kind, eventKey, teamKey?):
             let teamAtEventVC = teamAtEventViewController(
                 for: kind,
                 eventKey: eventKey,
                 teamKey: teamKey
             )
-            present([teamAtEventVC], for: eventKey)
+            present(teamAtEventVC, for: eventKey)
         case let .event(kind, eventKey, nil):
-            present(eventViewControllers(for: kind, eventKey: eventKey), for: eventKey)
+            present(eventViewController(for: kind, eventKey: eventKey), for: eventKey)
         case .silentRefresh(let kind):
             // Silent pushes shouldn't normally reach the tap path, but if one
             // ever does (e.g. server misroutes one as visible), still refresh.
@@ -48,27 +48,15 @@ final class PushNotificationRouter: PushNotificationRouting {
         }
     }
 
-    // The event pushes the teams tapped in its lists, so it has to be under them.
-    private func eventViewControllers(
+    private func eventViewController(
         for kind: PushNotificationPayload.EventKind,
         eventKey: String
-    ) -> [UIViewController] {
-        let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
+    ) -> UIViewController {
         switch kind {
         case .allianceSelection:
-            let alliancesVC = EventAlliancesViewController(
-                eventKey: eventKey,
-                dependencies: dependencies
-            )
-            alliancesVC.delegate = eventVC
-            return [eventVC, alliancesVC]
+            return EventAlliancesViewController(eventKey: eventKey, dependencies: dependencies)
         case .awards:
-            let awardsVC = EventAwardsViewController(
-                eventKey: eventKey,
-                dependencies: dependencies
-            )
-            awardsVC.delegate = eventVC
-            return [eventVC, awardsVC]
+            return EventAwardsViewController(eventKey: eventKey, dependencies: dependencies)
         }
     }
 
@@ -91,24 +79,16 @@ final class PushNotificationRouter: PushNotificationRouting {
         return teamAtEventVC
     }
 
-    private func present(_ viewControllers: [UIViewController], for key: String) {
+    private func present(_ viewController: UIViewController, for key: String) {
         guard let presenter = topPresenter() else {
             dependencies.reporter.log("Push routing: no presenter for \(key)")
             return
         }
-        let nav = UINavigationController()
-        nav.viewControllers = viewControllers
-        for viewController in viewControllers {
-            let doneItem = UIBarButtonItem(
-                systemItem: .done,
-                primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) }
-            )
-            if viewController === viewControllers.first {
-                viewController.navigationItem.leftBarButtonItem = doneItem
-            } else {
-                viewController.navigationItem.rightBarButtonItem = doneItem
-            }
-        }
+        let nav = UINavigationController(rootViewController: viewController)
+        viewController.navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .done,
+            primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) }
+        )
         nav.modalPresentationStyle = .formSheet
         presenter.present(nav, animated: true)
     }
