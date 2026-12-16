@@ -122,7 +122,6 @@ class MyTBAPreferenceViewController: TBATableViewController,
             let navigationBar = navigationController?.navigationBar
         {
             // `UIView.animate` can't fade a bar button's background, so cross-dissolve the bar.
-            // 0.35 matches iOS's own push and present animations.
             UIView.transition(
                 with: navigationBar,
                 duration: 0.35,
