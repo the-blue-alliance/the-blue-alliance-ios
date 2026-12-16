@@ -68,7 +68,7 @@ class MatchViewController: ContainerViewController {
             )
         }
 
-        let navTitle = state.match?.friendlyName(playoffType: nil) ?? state.key
+        let navTitle = state.match?.friendlyName(playoffType: nil) ?? "Match"
         super.init(
             viewControllers: [infoViewController, breakdownViewController],
             navigationTitle: navTitle,
