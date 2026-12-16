@@ -25,15 +25,13 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
     private var state: TeamState
     var year: Int? {
         didSet {
-            if oldValue == year { return }
-            district = nil
-            districtRanking = nil
+            guard oldValue != year else { return }
+            districtStanding = nil
             updateTeamInfo()
             refresh()
         }
     }
-    private var district: District?
-    private var districtRanking: DistrictRanking?
+    private var districtStanding: (district: District, ranking: DistrictRanking)?
 
     private lazy var dataSource: TableViewDataSource<TeamInfoSection, TeamInfoItem> =
         makeDataSource()
@@ -120,7 +118,7 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         }
 
         // District
-        if district != nil, districtRanking != nil {
+        if districtStanding != nil {
             snapshot.appendSections([.district])
             snapshot.appendItems([.districtRanking], toSection: .district)
         }
@@ -166,10 +164,10 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
     ) -> UITableViewCell {
         let cell =
             tableView.dequeueReusableCell(indexPath: indexPath) as ReverseSubtitleTableViewCell
-        cell.titleLabel?.text = district.map { "\($0.displayName) District" }
-        if let districtRanking {
+        if let districtStanding {
+            cell.titleLabel?.text = "\(districtStanding.district.displayName) District"
             cell.subtitleLabel?.text =
-                "Rank \(districtRanking.rank) · \(districtRanking.pointTotal) Points"
+                "Rank \(districtStanding.ranking.rank) · \(districtStanding.ranking.pointTotal) Points"
         }
         cell.accessoryType = .disclosureIndicator
         cell.selectionStyle = .default
@@ -209,8 +207,11 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             sponsorsExpanded = true
             reloadSponsors()
         case .districtRanking:
-            if let districtRanking, let district {
-                delegate?.districtRankingSelected(districtRanking, district: district)
+            if let districtStanding {
+                delegate?.districtRankingSelected(
+                    districtStanding.ranking,
+                    district: districtStanding.district
+                )
             }
         default:
             break
@@ -244,7 +245,6 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             let ranking = rankings?.first(where: { $0.teamKey == state.key }),
             !ranking.eventPoints.isEmpty
         else { return }
-        self.district = district
-        districtRanking = ranking
+        districtStanding = (district, ranking)
     }
 }
