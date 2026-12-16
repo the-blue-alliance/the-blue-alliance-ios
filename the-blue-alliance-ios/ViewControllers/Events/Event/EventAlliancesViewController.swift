@@ -16,7 +16,8 @@ nonisolated private struct AllianceRow: Hashable {
 
 class EventAlliancesViewController: TBATableViewController, Refreshable {
 
-    private let eventKey: EventKey
+    private var state: EventState
+    private var eventKey: EventKey { state.key }
     private var alliances: [EliminationAlliance] = []
     private lazy var dataSource: TableViewDataSource<String, AllianceRow> = makeDataSource()
 
@@ -24,12 +25,19 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    init(event: Event, dependencies: Dependencies) {
-        self.eventKey = event.key
+    convenience init(eventKey: EventKey, dependencies: Dependencies) {
+        self.init(state: .key(eventKey), dependencies: dependencies)
+    }
+
+    convenience init(event: Event, dependencies: Dependencies) {
+        self.init(state: .event(event), dependencies: dependencies)
+    }
+
+    private init(state: EventState, dependencies: Dependencies) {
+        self.state = state
         super.init(dependencies: dependencies)
 
-        navigationItem.title = "Alliances"
-        navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
+        updateTitles()
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -45,6 +53,24 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
         // Override automatic rowHeight - these will be smaller than 44 by default, and we want to open them up
         tableView.rowHeight = 44
         tableView.dataSource = dataSource
+
+        if state.event == nil {
+            loadEvent()
+        }
+    }
+
+    private func updateTitles() {
+        navigationItem.title = "Alliances"
+        navigationItem.subtitle = state.event.map { "@ \($0.friendlyNameWithYear)" }
+    }
+
+    private func loadEvent() {
+        Task {
+            if let event = try? await api.event(key: eventKey) {
+                state = .event(event)
+                updateTitles()
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {

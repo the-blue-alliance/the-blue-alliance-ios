@@ -60,6 +60,41 @@ struct MatchViewControllerTests {
         #expect(controller.navigationTitle == "Match")
     }
 
+    @Test func aPlayoffMatchIsRenamedOnceItsEventLoads() async {
+        var match = Self.match
+        match.key = "2026miket_sf3m1"
+        match.compLevel = .sf
+        match.setNumber = 3
+        var event = Event(
+            key: "2026miket",
+            name: "Kettering University",
+            eventCode: "miket",
+            eventType: ._1,
+            startDate: "2026-03-05",
+            endDate: "2026-03-07",
+            year: 2026,
+            eventTypeString: "District",
+            week: 0,
+            webcasts: [],
+            divisionKeys: [],
+            parentEventKey: nil
+        )
+        event.playoffType = .doubleElim8Team
+        api.matchesByKey = [match.key: match]
+        api.eventsByKey = [event.key: event]
+
+        let controller = MatchViewController(match: match, dependencies: .mock(api: api))
+        #expect(controller.navigationTitle == "Semis 3-1")
+        #expect(controller.navigationSubtitle == nil)
+
+        controller.loadViewIfNeeded()
+        for _ in 0..<200 where controller.navigationSubtitle == nil {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(controller.navigationTitle == "Match 3")
+        #expect(controller.navigationSubtitle == "@ \(event.friendlyNameWithYear)")
+    }
+
     @Test func theScoreStaysHiddenUntilTheMatchLoads() async {
         api.matchesByKey = [Self.matchKey: Self.match]
         #expect(info.contentStackView.isHidden)

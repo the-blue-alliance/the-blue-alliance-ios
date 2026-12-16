@@ -37,8 +37,8 @@ struct EventViewControllerTests {
         #expect(controller.rootStackView.arrangedSubviews.count == onlineCount)
     }
 
-    @Test func eventScreensArePushedWithTheirTitleAndTheEvent() {
-        let event = Event(
+    private static func event() -> Event {
+        Event(
             key: "2026casj",
             name: "Silicon Valley Regional",
             eventCode: "casj",
@@ -52,6 +52,48 @@ struct EventViewControllerTests {
             divisionKeys: [],
             parentEventKey: nil
         )
+    }
+
+    @Test func anEventOpenedByKeyIsTitledWithItsNameUntilItLoads() {
+        let dependencies = Dependencies.mock()
+        let named = EventViewController(
+            eventKey: "2026casj",
+            name: "Silicon Valley Regional",
+            dependencies: dependencies
+        )
+        #expect(named.navigationTitle == "2026 Silicon Valley Regional")
+
+        let unnamed = EventViewController(eventKey: "2026casj", dependencies: dependencies)
+        #expect(unnamed.navigationTitle == "Event")
+    }
+
+    @Test func alliancesAndAwardsOpenedByKeyHaveTheirTitleAndLoadTheEventName() async {
+        let event = Self.event()
+        let api = MockTBAAPI()
+        api.eventsByKey[event.key] = event
+        let dependencies = Dependencies.mock(api: api)
+        let screens: [(controller: UIViewController, title: String)] = [
+            (
+                EventAlliancesViewController(eventKey: event.key, dependencies: dependencies),
+                "Alliances"
+            ),
+            (EventAwardsViewController(eventKey: event.key, dependencies: dependencies), "Awards"),
+        ]
+        for screen in screens {
+            let navigationItem = screen.controller.navigationItem
+            #expect(navigationItem.title == screen.title)
+            #expect(navigationItem.subtitle == nil)
+
+            screen.controller.loadViewIfNeeded()
+            for _ in 0..<200 where navigationItem.subtitle == nil {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
+        }
+    }
+
+    @Test func eventScreensArePushedWithTheirTitleAndTheEvent() {
+        let event = Self.event()
         let screens: [(show: (EventViewController) -> Void, title: String)] = [
             ({ $0.showAlliances() }, "Alliances"),
             ({ $0.showAwards() }, "Awards"),
