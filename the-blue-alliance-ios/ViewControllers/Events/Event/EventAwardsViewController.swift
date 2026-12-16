@@ -5,13 +5,7 @@ import TBAAPI
 import UIKit
 import TBAUtils
 
-protocol EventAwardsViewControllerDelegate: AnyObject {
-    func teamSelected(teamKey: String)
-}
-
 class EventAwardsViewController: TBATableViewController, Refreshable {
-
-    weak var delegate: (any EventAwardsViewControllerDelegate)?
 
     private let eventKey: EventKey
     private let teamKey: String?
@@ -71,6 +65,17 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
         }
     }
 
+    func teamSelected(teamKey: String) {
+        // As a Team@Event tab, it's already showing this team.
+        guard teamKey != self.teamKey else { return }
+        let teamAtEventViewController = TeamAtEventViewController(
+            teamKey: teamKey,
+            eventKey: eventKey,
+            dependencies: dependencies
+        )
+        navigationController?.pushViewController(teamAtEventViewController, animated: true)
+    }
+
     // MARK: Table View Data Source
 
     private func makeDataSource() -> TableViewDataSource<String, Award> {
@@ -80,7 +85,7 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
             cell.selectionStyle = .none
             cell.viewModel = AwardCellViewModel(award: award, teamsByKey: self?.teamsByKey ?? [:])
             cell.teamKeySelected = { [weak self] (teamKey) in
-                self?.delegate?.teamSelected(teamKey: teamKey)
+                self?.teamSelected(teamKey: teamKey)
             }
             return cell
         }

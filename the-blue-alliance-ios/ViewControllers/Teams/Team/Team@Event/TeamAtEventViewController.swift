@@ -69,7 +69,6 @@ class TeamAtEventViewController: ContainerViewController {
         summaryViewController.delegate = self
         matchesViewController.delegate = self
         mediaViewController.delegate = self
-        awardsViewController.delegate = self
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -109,15 +108,6 @@ class TeamAtEventViewController: ContainerViewController {
     private func pushEvent(_ event: Event) {
         let eventViewController = EventViewController(event: event, dependencies: dependencies)
         navigationController?.pushViewController(eventViewController, animated: true)
-    }
-
-    private func pushTeamAtEvent(teamKey: String, eventKey: EventKey) {
-        let vc = TeamAtEventViewController(
-            teamKey: teamKey,
-            eventKey: eventKey,
-            dependencies: dependencies
-        )
-        navigationController?.pushViewController(vc, animated: true)
     }
 
     private func pushTeam(teamKey: String) {
@@ -162,18 +152,6 @@ extension TeamAtEventViewController: MediaViewer, TeamMediaCollectionViewControl
 
     func mediaSelected(image: UIImage?, directURL: URL?, viewURL: URL?) {
         show(image: image, directURL: directURL, viewURL: viewURL)
-    }
-
-}
-
-extension TeamAtEventViewController: EventAwardsViewControllerDelegate {
-
-    func teamSelected(teamKey: String) {
-        // Don't push to team@event for the team we're already showing team@event for
-        if self.teamKey == teamKey {
-            return
-        }
-        pushTeamAtEvent(teamKey: teamKey, eventKey: eventKey)
     }
 
 }
