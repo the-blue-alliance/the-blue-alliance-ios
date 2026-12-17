@@ -340,12 +340,12 @@ extension TeamViewController: TeamInfoViewControllerDelegate {
 
     func regionalPoolSelected() {
         guard let year else { return }
-        let summaryViewController = RegionalTeamSummaryViewController(
+        let regionalTeamSummaryViewController = RegionalTeamSummaryViewController(
             teamKey: state.key,
             year: year,
             dependencies: dependencies
         )
-        navigationController?.pushViewController(summaryViewController, animated: true)
+        navigationController?.pushViewController(regionalTeamSummaryViewController, animated: true)
     }
 }
 

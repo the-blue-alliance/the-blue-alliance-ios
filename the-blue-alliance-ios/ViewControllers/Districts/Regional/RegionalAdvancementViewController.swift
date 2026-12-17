@@ -43,12 +43,12 @@ class RegionalAdvancementViewController: ContainerViewController {
 extension RegionalAdvancementViewController: RegionalRankingsViewControllerDelegate {
 
     func regionalRankingSelected(_ ranking: RegionalRanking) {
-        let summaryViewController = RegionalTeamSummaryViewController(
+        let regionalTeamSummaryViewController = RegionalTeamSummaryViewController(
             teamKey: ranking.teamKey,
             year: year,
             dependencies: dependencies
         )
-        navigationController?.pushViewController(summaryViewController, animated: true)
+        navigationController?.pushViewController(regionalTeamSummaryViewController, animated: true)
     }
 
 }
