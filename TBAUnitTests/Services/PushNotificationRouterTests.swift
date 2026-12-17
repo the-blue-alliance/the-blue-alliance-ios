@@ -34,10 +34,12 @@ struct PushNotificationRouterTests {
             "notification_type": "alliance_selection",
             "event_key": "2025micmp4",
         ])
-        let alliances = try #require(navigation.topViewController as? EventAlliancesViewController)
+        let alliances = try #require(
+            navigation.topViewController as? EventAlliancesContainerViewController
+        )
         #expect(navigation.viewControllers.count == 1)
 
-        alliances.teamSelected(teamKey: "frc2337")
+        alliances.alliancesViewController.delegate?.teamSelected(teamKey: "frc2337")
         #expect(navigation.topViewController is TeamAtEventViewController)
     }
 
@@ -46,10 +48,12 @@ struct PushNotificationRouterTests {
             "notification_type": "awards_posted",
             "event_key": "2025micmp4",
         ])
-        let awards = try #require(navigation.topViewController as? EventAwardsViewController)
+        let awards = try #require(
+            navigation.topViewController as? EventAwardsContainerViewController
+        )
         #expect(navigation.viewControllers.count == 1)
 
-        awards.teamSelected(teamKey: "frc2337")
+        awards.awardsViewController.delegate?.teamSelected(teamKey: "frc2337")
         #expect(navigation.topViewController is TeamAtEventViewController)
     }
 

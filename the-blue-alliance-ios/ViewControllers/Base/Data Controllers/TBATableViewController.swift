@@ -47,6 +47,7 @@ class TBATableViewController: UITableViewController, Alertable, DependenciesProv
 
         tableView.sectionHeaderTopPadding = 0
         tableView.contentInsetAdjustmentBehavior = .automatic
+        tableView.keyboardDismissMode = .onDrag
         // The effect fades the blue bar to white and turns the status bar black.
         tableView.topEdgeEffect.isHidden = true
 

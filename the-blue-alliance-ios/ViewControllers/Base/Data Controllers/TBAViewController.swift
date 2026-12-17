@@ -16,6 +16,15 @@ class TBAViewController: UIViewController, Alertable, DependenciesProviding, Nav
         return scrollView
     }()
 
+    var backgroundView: UIView? {
+        didSet {
+            oldValue?.removeFromSuperview()
+            guard let backgroundView else { return }
+            view.insertSubview(backgroundView, belowSubview: scrollView)
+            backgroundView.autoPinEdgesToSuperviewEdges()
+        }
+    }
+
     // MARK: - Refreshable
 
     var currentRefreshTask: Task<Void, Never>?

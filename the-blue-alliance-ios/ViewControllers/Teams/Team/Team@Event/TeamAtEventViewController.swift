@@ -69,6 +69,7 @@ class TeamAtEventViewController: ContainerViewController {
         summaryViewController.delegate = self
         matchesViewController.delegate = self
         mediaViewController.delegate = self
+        awardsViewController.delegate = self
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -81,18 +82,8 @@ class TeamAtEventViewController: ContainerViewController {
         super.viewDidLoad()
 
         Task {
-            // Task handles instead of async let, see #996.
-            let eventHandle = Task { try? await self.dependencies.api.event(key: self.eventKey) }
-            let teamHandle = Task { try? await self.dependencies.api.team(key: self.teamKey) }
-
-            let team = await teamHandle.value
-            let event = await eventHandle.value
-
-            if let team {
-                self.navigationTitle = team.teamNumberNickname
-            }
-            if let event {
-                self.navigationSubtitle = "@ \(event.friendlyNameWithYear)"
+            if let event = try? await api.event(key: eventKey) {
+                navigationSubtitle = "@ \(event.friendlyNameWithYear)"
             }
         }
     }
@@ -108,6 +99,15 @@ class TeamAtEventViewController: ContainerViewController {
     private func pushEvent(_ event: Event) {
         let eventViewController = EventViewController(event: event, dependencies: dependencies)
         navigationController?.pushViewController(eventViewController, animated: true)
+    }
+
+    private func pushTeamAtEvent(teamKey: String, eventKey: EventKey) {
+        let vc = TeamAtEventViewController(
+            teamKey: teamKey,
+            eventKey: eventKey,
+            dependencies: dependencies
+        )
+        navigationController?.pushViewController(vc, animated: true)
     }
 
     private func pushTeam(teamKey: String) {
@@ -152,6 +152,18 @@ extension TeamAtEventViewController: MediaViewer, TeamMediaCollectionViewControl
 
     func mediaSelected(image: UIImage?, directURL: URL?, viewURL: URL?) {
         show(image: image, directURL: directURL, viewURL: viewURL)
+    }
+
+}
+
+extension TeamAtEventViewController: EventAwardsViewControllerDelegate {
+
+    func teamSelected(teamKey: String) {
+        // Don't push to team@event for the team we're already showing team@event for
+        if self.teamKey == teamKey {
+            return
+        }
+        pushTeamAtEvent(teamKey: teamKey, eventKey: eventKey)
     }
 
 }

@@ -1,4 +1,3 @@
-import MyTBAKit
 import Photos
 import TBAAPI
 import UIKit
@@ -23,9 +22,10 @@ enum MatchState {
     }
 }
 
-class MatchViewController: MyTBAContainerViewController {
+class MatchViewController: ContainerViewController {
 
     private var state: MatchState
+    private var event: Event?
     private let teamKey: String?
 
     private(set) var infoViewController: MatchInfoViewController
@@ -69,15 +69,13 @@ class MatchViewController: MyTBAContainerViewController {
             )
         }
 
-        let navTitle = state.match?.friendlyName(playoffType: nil) ?? state.key
         super.init(
-            subscribableModel: MatchSubscribable(modelKey: state.key),
             viewControllers: [infoViewController, breakdownViewController],
-            navigationTitle: navTitle,
-            navigationSubtitle: nil,
             segmentedControlTitles: ["Info", "Breakdown"],
             dependencies: dependencies
         )
+
+        updateTitles()
 
         infoViewController.matchSummaryDelegate = self
     }
@@ -113,19 +111,18 @@ class MatchViewController: MyTBAContainerViewController {
 
             if let match {
                 self.state = .match(match)
-                self.navigationTitle = match.friendlyName(playoffType: event?.playoffTypeEnum)
             }
-            if let event {
-                self.navigationSubtitle = "@ \(event.friendlyNameWithYear)"
-            }
+            self.event = event
+            self.updateTitles()
         }
     }
 
-}
+    private func updateTitles() {
+        navigationTitle =
+            state.match?.friendlyName(playoffType: event?.playoffTypeEnum) ?? "Match"
+        navigationSubtitle = event.map { "@ \($0.friendlyNameWithYear)" }
+    }
 
-private struct MatchSubscribable: MyTBASubscribable {
-    let modelKey: String
-    var modelType: MyTBAModelType { .match }
 }
 
 extension MatchViewController: MatchSummaryViewDelegate {

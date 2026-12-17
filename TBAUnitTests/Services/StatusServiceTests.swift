@@ -35,4 +35,31 @@ struct StatusServiceTests {
         #expect(await Self.waitForRequests(api, count: 2) == 2)
     }
 
+    @Test func aCancelledCheckIsNotReportedAsAnError() async {
+        let api = MockTBAAPI()
+        api.latency = .seconds(60)
+        let reporter = MockReporter()
+        let notificationCenter = NotificationCenter()
+        let service = StatusService(
+            reporter: reporter,
+            api: api,
+            notificationCenter: notificationCenter
+        )
+        service.start()
+        #expect(await Self.waitForRequests(api, count: 1) == 1)
+
+        api.latency = .zero
+        notificationCenter.post(
+            name: UIApplication.willEnterForegroundNotification,
+            object: UIApplication.shared
+        )
+
+        for _ in 0..<200 where reporter.errors.isEmpty {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(reporter.errors.count == 1)
+        #expect(reporter.errors.first is Unstubbed)
+    }
+
 }

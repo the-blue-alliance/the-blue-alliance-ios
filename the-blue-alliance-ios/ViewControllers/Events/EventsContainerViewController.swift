@@ -26,8 +26,6 @@ class EventsContainerViewController: ContainerViewController {
             dependencies: dependencies
         )
 
-        // TODO: We should be able to move this somewhere else and DRY this code
-        navigationItem.backButtonTitle = RootType.events.title
         tabBarItem.image = RootType.events.icon
 
         rightBarButtonItems = [UIBarButtonItem(pill: yearButton)]

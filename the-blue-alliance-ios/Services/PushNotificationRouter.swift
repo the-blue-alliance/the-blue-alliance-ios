@@ -54,9 +54,15 @@ final class PushNotificationRouter: PushNotificationRouting {
     ) -> UIViewController {
         switch kind {
         case .allianceSelection:
-            return EventAlliancesViewController(eventKey: eventKey, dependencies: dependencies)
+            return EventAlliancesContainerViewController(
+                eventKey: eventKey,
+                dependencies: dependencies
+            )
         case .awards:
-            return EventAwardsViewController(eventKey: eventKey, dependencies: dependencies)
+            return EventAwardsContainerViewController(
+                eventKey: eventKey,
+                dependencies: dependencies
+            )
         case .scheduleUpdated, .levelStarting:
             let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
             eventVC.showTab(eventVC.matchesViewController)

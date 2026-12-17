@@ -29,6 +29,7 @@ final class MockTBAAPI: TBAAPIProtocol {
     var teams: [TeamSimple] = []
     var teamsByKey: [TeamKey: Team] = [:]
     var eventsByKey: [EventKey: Event] = [:]
+    var matchesByKey: [String: Match] = [:]
     var teamEventsByYear: [Int: [Event]] = [:]
     var districtsByTeamKey: [TeamKey: [District]] = [:]
     var rankingsByDistrictKey: [String: [DistrictRanking]] = [:]
@@ -59,7 +60,7 @@ final class MockTBAAPI: TBAAPIProtocol {
     func clearCache() async {}
     func getStatus() async throws -> APIStatus {
         statusRequestCount += 1
-        throw Unstubbed()
+        return try await stub(nil)
     }
     func getSearchIndex() async throws -> SearchIndex { throw Unstubbed() }
     func allTeams() async throws -> [Team] { throw Unstubbed() }
@@ -106,7 +107,9 @@ final class MockTBAAPI: TBAAPIProtocol {
     }
     func eventInsights(key eventKey: EventKey) async throws -> EventInsights { throw Unstubbed() }
     func eventMatches(key eventKey: EventKey) async throws -> [Match] { throw Unstubbed() }
-    func match(key matchKey: String) async throws -> Match { throw Unstubbed() }
+    func match(key matchKey: String) async throws -> Match {
+        try await stub(matchesByKey[matchKey])
+    }
     func eventOPRs(key eventKey: EventKey) async throws -> EventOPRs { throw Unstubbed() }
     func districtsByYear(_ year: Int) async throws -> [District] { throw Unstubbed() }
     func districtEvents(key districtKey: String) async throws -> [Event] { throw Unstubbed() }

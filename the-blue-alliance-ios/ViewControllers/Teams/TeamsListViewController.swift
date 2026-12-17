@@ -40,7 +40,6 @@ class TeamsListViewController<APITeam: TeamDisplayable & Hashable & Sendable>:
         super.viewDidLoad()
 
         searchBar.placeholder = "Search Teams"
-        tableView.keyboardDismissMode = .onDrag
         tableView.registerReusableCell(TeamTableViewCell.self)
         tableView.dataSource = dataSource
     }

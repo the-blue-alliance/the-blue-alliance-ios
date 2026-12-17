@@ -117,6 +117,7 @@ final class StatusService: StatusServiceProtocol {
                 status = newStatus
             }
         } catch {
+            guard !Task.isCancelled else { return }
             reporter.record(error)
         }
     }

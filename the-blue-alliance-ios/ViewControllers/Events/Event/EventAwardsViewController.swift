@@ -5,7 +5,13 @@ import TBAAPI
 import UIKit
 import TBAUtils
 
+protocol EventAwardsViewControllerDelegate: AnyObject {
+    func teamSelected(teamKey: String)
+}
+
 class EventAwardsViewController: TBATableViewController, Refreshable {
+
+    weak var delegate: (any EventAwardsViewControllerDelegate)?
 
     private let eventKey: EventKey
     private let teamKey: String?
@@ -21,15 +27,6 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
         self.teamKey = teamKey
 
         super.init(dependencies: dependencies)
-
-        navigationItem.title = "Awards"
-    }
-
-    /// The event's awards as their own screen, rather than a team's awards as a Team@Event tab.
-    convenience init(event: Event, dependencies: Dependencies) {
-        self.init(eventKey: event.key, dependencies: dependencies)
-
-        navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -43,37 +40,6 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(AwardTableViewCell.self)
         tableView.dataSource = dataSource
-
-        if teamKey == nil, navigationItem.subtitle == nil {
-            loadSubtitle()
-        }
-    }
-
-    private func loadSubtitle() {
-        Task {
-            if let event = try? await api.event(key: eventKey) {
-                navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
-            }
-        }
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        if teamKey == nil {
-            dependencies.reporter.log("Event Awards: \(eventKey)")
-        }
-    }
-
-    func teamSelected(teamKey: String) {
-        // As a Team@Event tab, it's already showing this team.
-        guard teamKey != self.teamKey else { return }
-        let teamAtEventViewController = TeamAtEventViewController(
-            teamKey: teamKey,
-            eventKey: eventKey,
-            dependencies: dependencies
-        )
-        navigationController?.pushViewController(teamAtEventViewController, animated: true)
     }
 
     // MARK: Table View Data Source
@@ -85,7 +51,7 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
             cell.selectionStyle = .none
             cell.viewModel = AwardCellViewModel(award: award, teamsByKey: self?.teamsByKey ?? [:])
             cell.teamKeySelected = { [weak self] (teamKey) in
-                self?.teamSelected(teamKey: teamKey)
+                self?.delegate?.teamSelected(teamKey: teamKey)
             }
             return cell
         }

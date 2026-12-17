@@ -54,21 +54,46 @@ struct EventViewControllerTests {
         )
     }
 
-    @Test func alliancesAndAwardsOpenedByKeyLoadTheEventName() async {
+    @Test func anEventOpenedByKeyIsTitledWithItsNameUntilItLoads() {
+        let dependencies = Dependencies.mock()
+        let named = EventViewController(
+            eventKey: "2026casj",
+            name: "Silicon Valley Regional",
+            dependencies: dependencies
+        )
+        #expect(named.navigationTitle == "2026 Silicon Valley Regional")
+
+        let unnamed = EventViewController(eventKey: "2026casj", dependencies: dependencies)
+        #expect(unnamed.navigationTitle == "Event")
+    }
+
+    @Test func alliancesAndAwardsOpenedByKeyHaveTheirTitleAndLoadTheEventName() async {
         let event = Self.event()
         let api = MockTBAAPI()
         api.eventsByKey[event.key] = event
         let dependencies = Dependencies.mock(api: api)
-        let screens: [UIViewController] = [
-            EventAlliancesViewController(eventKey: event.key, dependencies: dependencies),
-            EventAwardsViewController(eventKey: event.key, dependencies: dependencies),
+        let screens: [(controller: ContainerViewController, title: String)] = [
+            (
+                EventAlliancesContainerViewController(
+                    eventKey: event.key,
+                    dependencies: dependencies
+                ),
+                "Alliances"
+            ),
+            (
+                EventAwardsContainerViewController(eventKey: event.key, dependencies: dependencies),
+                "Awards"
+            ),
         ]
         for screen in screens {
-            screen.loadViewIfNeeded()
-            for _ in 0..<200 where screen.navigationItem.subtitle == nil {
+            #expect(screen.controller.navigationTitle == screen.title)
+            #expect(screen.controller.navigationSubtitle == nil)
+
+            screen.controller.loadViewIfNeeded()
+            for _ in 0..<200 where screen.controller.navigationSubtitle == nil {
                 try? await Task.sleep(for: .milliseconds(10))
             }
-            #expect(screen.navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
+            #expect(screen.controller.navigationSubtitle == "@ \(event.friendlyNameWithYear)")
         }
     }
 
@@ -86,6 +111,8 @@ struct EventViewControllerTests {
 
             let pushed = navigationController.topViewController
             #expect(pushed !== controller)
+            pushed?.loadViewIfNeeded()
+            pushed?.updatePropertiesIfNeeded()
             #expect(pushed?.navigationItem.title == screen.title)
             #expect(pushed?.navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
         }

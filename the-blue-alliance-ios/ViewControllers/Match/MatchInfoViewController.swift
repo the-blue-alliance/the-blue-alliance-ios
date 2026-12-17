@@ -81,7 +81,7 @@ class MatchInfoViewController: TBAViewController, Refreshable {
     }()
 
     // A stack view so the times section collapses when it has nothing to show.
-    private lazy var contentStackView: UIStackView = {
+    private(set) lazy var contentStackView: UIStackView = {
         let contentStackView = UIStackView(arrangedSubviews: [
             matchStackView, matchTimesView, videoStackView,
         ])
@@ -132,6 +132,7 @@ class MatchInfoViewController: TBAViewController, Refreshable {
     // MARK: Interface Methods
 
     func styleInterface() {
+        scrollView.alwaysBounceVertical = true
         scrollView.addSubview(contentStackView)
         contentStackView.autoPinEdge(.top, to: .top, of: scrollView, withOffset: 8)
         contentStackView.autoPinEdge(toSuperviewSafeArea: .leading, withInset: 16)
@@ -161,6 +162,7 @@ class MatchInfoViewController: TBAViewController, Refreshable {
     }
 
     func updateInterface() {
+        contentStackView.isHidden = state.match == nil
         updateMatchSummaryView()
         updateMatchTimes()
         updateMatchVideos()
@@ -225,8 +227,11 @@ class MatchInfoViewController: TBAViewController, Refreshable {
     // MARK: - Refreshable
 
     var isDataSourceEmpty: Bool {
-        // Match hasn't loaded yet, or it has loaded but has no videos.
-        (state.match?.videos.count ?? 0) == 0
+        state.match == nil
+    }
+
+    var noDataText: String? {
+        "Couldn't load match"
     }
 
     func refresh() {
