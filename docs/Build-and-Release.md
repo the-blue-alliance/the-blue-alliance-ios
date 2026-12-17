@@ -104,7 +104,7 @@ $ brew install ruby
 $ export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 $ export BUNDLE_GEMFILE=fastlane/Gemfile
 $ bundle install
-$ bundle exec fastlane match --app_identifier com.the-blue-alliance.tba
+$ bundle exec fastlane match
 ```
 
 1. Open the project file (`the-blue-alliance-ios.xcodeproj`)

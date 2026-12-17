@@ -30,7 +30,7 @@ $ git clone git@github.com:ZachOrr/tba-ios-certificates.git
 $ cd tba-ios-certificates
 $ bundle install
 $ bundle exec fastlane match nuke distribution
-$ bundle exec fastlane match --app_identifier com.the-blue-alliance.tba
+$ bundle exec fastlane match
 $ git pull
 ```
 
@@ -43,7 +43,7 @@ Ruby install:
 $ cd the-blue-alliance-ios
 $ export BUNDLE_GEMFILE=fastlane/Gemfile
 $ bundle install
-$ bundle exec fastlane match --app_identifier com.the-blue-alliance.tba
+$ bundle exec fastlane match
 ```
 
 This is only necessary if you intend to ship a build manually from your local machine — under normal operation CI handles signing.
@@ -55,7 +55,7 @@ Changing a capability on the App ID in the Apple Developer portal (App Attest, f
 ```
 $ cd tba-ios-certificates
 $ bundle install
-$ bundle exec fastlane match --force --app_identifier com.the-blue-alliance.tba
+$ bundle exec fastlane match --force
 $ git pull
 ```
 
