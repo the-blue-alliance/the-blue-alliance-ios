@@ -32,6 +32,35 @@ struct SettingsViewControllerTests {
         #expect(names == ["The Blue Alliance", "Canopy", "Kickoff", "Champs", "Offseason"])
     }
 
+    @Test func privacyPolicyOpensTheWebsite() throws {
+        let dependencies = Dependencies.mock()
+        let settings = SettingsViewController(
+            pushService: MockPushService(),
+            dependencies: dependencies
+        )
+        settings.loadViewIfNeeded()
+        let tableView = try #require(settings.tableView)
+        let section = try #require(
+            (0..<tableView.numberOfSections).first {
+                settings.tableView(tableView, titleForHeaderInSection: $0) == "Privacy"
+            }
+        )
+        let row = try #require(
+            (0..<settings.tableView(tableView, numberOfRowsInSection: section)).first {
+                let cell = settings.tableView(
+                    tableView,
+                    cellForRowAt: IndexPath(row: $0, section: section)
+                )
+                return cell.textLabel?.text == "Privacy Policy"
+            }
+        )
+
+        settings.tableView(tableView, didSelectRowAt: IndexPath(row: row, section: section))
+
+        let opened = (dependencies.urlOpener as! MockURLOpener).opened
+        #expect(opened.map(\.absoluteString) == ["https://www.thebluealliance.com/privacy"])
+    }
+
     @Test(arguments: [true, false])
     func troubleshootNotificationsNeedsSignIn(isSignedIn: Bool) throws {
         let dependencies = Dependencies.mock()

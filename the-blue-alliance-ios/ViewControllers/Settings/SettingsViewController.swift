@@ -34,6 +34,7 @@ private struct AppIconOption {
 }
 
 private enum PrivacyRow: Int, CaseIterable {
+    case policy
     case analytics
     case crashlytics
 }
@@ -256,6 +257,10 @@ class SettingsViewController: TBATableViewController {
             let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
             let toggle = UISwitch()
             switch privacyRow {
+            case .policy:
+                cell.textLabel?.text = "Privacy Policy"
+                cell.accessoryType = .disclosureIndicator
+                return cell
             case .analytics:
                 cell.textLabel?.text = "Share Analytics"
                 toggle.isOn = dependencies.appSettings.firebaseCollection.analyticsEnabled
@@ -354,7 +359,17 @@ class SettingsViewController: TBATableViewController {
             }
         case .icons:
             setAppIcon(appIconOptions[indexPath.row].alternateName)
-        case .privacy, .experimental:
+        case .privacy:
+            let privacyRow = PrivacyRow.allCases[indexPath.row]
+            switch privacyRow {
+            case .policy:
+                if let url = URL(string: "https://www.thebluealliance.com/privacy") {
+                    openURL(url: url)
+                }
+            case .analytics, .crashlytics:
+                break
+            }
+        case .experimental:
             break
         case .debug:
             let debugRow = DebugRow.allCases[indexPath.row]
