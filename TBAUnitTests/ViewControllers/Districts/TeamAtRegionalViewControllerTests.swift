@@ -25,7 +25,7 @@ struct TeamAtRegionalViewControllerTests {
         let container = Self.container()
         let navigationController = UINavigationController(rootViewController: container)
 
-        container.regionalTeamSummaryViewController.delegate?.eventPointsSelected(
+        container.regionalTeamSummaryViewController.delegate?.eventSelected(
             eventKey: "2025casj"
         )
 
@@ -36,7 +36,7 @@ struct TeamAtRegionalViewControllerTests {
         #expect(teamAtEvent.eventKey == "2025casj")
     }
 
-    @Test func theSummaryShowsAdjustmentsAfterTheBonuses() async {
+    @Test func theSummaryShowsAdjustmentsAfterTheBonusesAndQualificationLast() async {
         let api = MockTBAAPI()
         api.regionalRankingsByYear[2025] = [
             RegionalRanking(
@@ -56,6 +56,14 @@ struct TeamAtRegionalViewControllerTests {
                     )
                 ],
                 adjustments: -3
+            )
+        ]
+        api.regionalAdvancementByYear[2025] = [
+            "frc7332": RegionalAdvancement(
+                cmp: true,
+                cmpStatus: .eventQualified,
+                qualifyingEvent: "2025casj",
+                qualifyingAwardName: "Regional Winner"
             )
         ]
         let controller = RegionalTeamSummaryViewController(
@@ -85,6 +93,7 @@ struct TeamAtRegionalViewControllerTests {
                 "Rookie Bonus: 5 Points",
                 "Adjustments: -3 Points",
                 "Total Points: 74 Points",
+                "Championship Qualification: Regional Winner at 2025casj",
             ]
         )
     }

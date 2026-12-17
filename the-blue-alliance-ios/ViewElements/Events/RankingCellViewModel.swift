@@ -19,18 +19,12 @@ struct RankingCellViewModel {
         self.wltText = nil
     }
 
-    init(
-        rank: String,
-        teamKey: String,
-        points: Int,
-        nickname: String?,
-        status: String? = nil
-    ) {
+    init(rank: String, teamKey: String, points: Int, nickname: String?) {
         self.rankText = rank
         self.teamNumber = Self.teamNumber(from: teamKey)
         self.teamName = nickname ?? "Team \(self.teamNumber ?? teamKey)"
         self.detailText = "\(points) Points"
-        self.wltText = status
+        self.wltText = nil
     }
 
     init(

@@ -132,7 +132,7 @@ struct TeamInfoViewControllerTests {
     @Test func showsTheRegionalPoolRankAndChampionshipStatus() async {
         #expect(
             await Self.loadedRows(year: 2025, api: Self.regionalAPI())
-                == ["Regional Pool: Rank 3 · 72 Points", "Championship: Week 2 Pool"]
+                == ["Regional Pool: Rank 3 · 72 Points", "Championship Qualification: Week 2 Pool"]
         )
     }
 

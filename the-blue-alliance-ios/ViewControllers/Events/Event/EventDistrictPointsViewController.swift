@@ -25,7 +25,6 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
         makeDataSource()
     private var rows: [TeamDistrictPointsRow] = []
     private var teamsByKey: [String: TeamSimple] = [:]
-    private var advancementByTeamKey: [TeamKey: RegionalAdvancement] = [:]
 
     // MARK: - Init
 
@@ -66,8 +65,7 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
                 rank: "Rank \(indexPath.row + 1)",
                 teamKey: row.teamKey,
                 points: row.total,
-                nickname: team?.displayNickname,
-                status: self?.advancementByTeamKey[row.teamKey]?.statusText
+                nickname: team?.displayNickname
             )
             return cell
         }
@@ -112,14 +110,9 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
             let teamsHandle = Task {
                 try? await self.dependencies.api.eventTeamsSimple(key: self.eventKey)
             }
-            let advancementHandle = Task { () -> [TeamKey: RegionalAdvancement]? in
-                guard self.isRegional, let year = self.eventKey.year else { return nil }
-                return try? await self.dependencies.api.regionalAdvancement(year: year)
-            }
 
             let teams = await teamsHandle.value ?? []
             self.teamsByKey = Dictionary(uniqueKeysWithValues: teams.map { ($0.key, $0) })
-            self.advancementByTeamKey = await advancementHandle.value ?? [:]
 
             let response = try await pointsHandle.value
             self.apply(points: response)

@@ -66,7 +66,7 @@ class TeamAtRegionalViewController: ContainerViewController {
 
 extension TeamAtRegionalViewController: RegionalTeamSummaryViewControllerDelegate {
 
-    func eventPointsSelected(eventKey: EventKey) {
+    func eventSelected(eventKey: EventKey) {
         let teamAtEventViewController = TeamAtEventViewController(
             teamKey: teamKey,
             eventKey: eventKey,

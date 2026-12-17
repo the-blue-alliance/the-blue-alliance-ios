@@ -14,7 +14,6 @@ class RegionalRankingsViewController: TBATableViewController, Refreshable {
 
     private lazy var dataSource: TableViewDataSource<String, RegionalRanking> = makeDataSource()
     private var allRankings: [RegionalRanking] = []
-    private var advancementByTeamKey: [TeamKey: RegionalAdvancement] = [:]
     private var nicknamesByTeamKey: [TeamKey: String] = [:]
 
     private lazy var searchBar: ListFilterSearchBar = ListFilterSearchBar { [weak self] in
@@ -63,8 +62,7 @@ class RegionalRankingsViewController: TBATableViewController, Refreshable {
                 rank: "Rank \(ranking.rank)",
                 teamKey: ranking.teamKey,
                 points: ranking.pointTotal,
-                nickname: self?.nicknamesByTeamKey[ranking.teamKey],
-                status: self?.advancementByTeamKey[ranking.teamKey]?.statusText
+                nickname: self?.nicknamesByTeamKey[ranking.teamKey]
             )
             cell.accessibilityIdentifier = "ranking.\(ranking.teamKey)"
             return cell
@@ -105,15 +103,11 @@ class RegionalRankingsViewController: TBATableViewController, Refreshable {
             let rankingsHandle = Task {
                 try await self.dependencies.api.regionalRankings(year: self.year)
             }
-            let advancementHandle = Task {
-                try? await self.dependencies.api.regionalAdvancement(year: self.year)
-            }
             // No endpoint lists a year's regional teams.
             let searchIndexHandle = Task {
                 try? await self.dependencies.api.getSearchIndex()
             }
 
-            self.advancementByTeamKey = await advancementHandle.value ?? [:]
             let teams = await searchIndexHandle.value?.teams ?? []
             self.nicknamesByTeamKey = Dictionary(
                 teams.filter { !$0.nickname.isEmpty }.map { ($0.key, $0.nickname) },

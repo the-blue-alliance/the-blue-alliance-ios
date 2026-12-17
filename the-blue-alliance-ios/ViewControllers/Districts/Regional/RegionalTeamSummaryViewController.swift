@@ -3,17 +3,17 @@ import TBAAPI
 import UIKit
 
 protocol RegionalTeamSummaryViewControllerDelegate: AnyObject {
-    func eventPointsSelected(eventKey: EventKey)
+    func eventSelected(eventKey: EventKey)
 }
 
 nonisolated private enum SummaryRow: Hashable {
     case rank(Int)
-    case championship(String)
     case eventPoints(RegionalRanking.EventPointsPayloadPayload)
     case singleEventBonus(Int)
     case rookieBonus(Int)
     case adjustments(Int)
     case totalPoints(Int)
+    case championship(status: String, eventKey: EventKey?)
 }
 
 class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
@@ -62,9 +62,15 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
             case .rank(let rank):
                 cell.titleLabel.text = "Regional Pool Rank"
                 cell.subtitleLabel.text = "\(rank)\(rank.suffix)"
-            case .championship(let status):
-                cell.titleLabel.text = "Championship"
+            case .championship(let status, let eventKey):
+                cell.titleLabel.text = "Championship Qualification"
                 cell.subtitleLabel.text = status
+                if let eventKey {
+                    let eventName = self?.eventsByKey[eventKey]?.safeShortName ?? eventKey
+                    cell.subtitleLabel.text = "\(status) at \(eventName)"
+                    cell.selectionStyle = .default
+                    cell.accessoryType = .disclosureIndicator
+                }
             case .eventPoints(let points):
                 cell.titleLabel.text =
                     self?.eventsByKey[points.eventKey]?.safeShortName ?? points.eventKey
@@ -94,9 +100,6 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
         var rows: [SummaryRow] = []
         if let ranking {
             rows.append(.rank(ranking.rank))
-            if let status = advancement?.statusText {
-                rows.append(.championship(status))
-            }
             rows += ranking.eventPoints.map { .eventPoints($0) }
             if ranking.singleEventBonus > 0 {
                 rows.append(.singleEventBonus(ranking.singleEventBonus))
@@ -108,6 +111,11 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
                 rows.append(.adjustments(ranking.adjustments))
             }
             rows.append(.totalPoints(ranking.pointTotal))
+            if let advancement, let status = advancement.statusText {
+                let eventKey =
+                    advancement.cmpStatus == .eventQualified ? advancement.qualifyingEvent : nil
+                rows.append(.championship(status: status, eventKey: eventKey))
+            }
         }
 
         var snapshot = NSDiffableDataSourceSnapshot<String, SummaryRow>()
@@ -118,8 +126,13 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if case .eventPoints(let points) = dataSource.itemIdentifier(for: indexPath) {
-            delegate?.eventPointsSelected(eventKey: points.eventKey)
+        switch dataSource.itemIdentifier(for: indexPath) {
+        case .eventPoints(let points):
+            delegate?.eventSelected(eventKey: points.eventKey)
+        case .championship(_, let eventKey?):
+            delegate?.eventSelected(eventKey: eventKey)
+        default:
+            break
         }
     }
 

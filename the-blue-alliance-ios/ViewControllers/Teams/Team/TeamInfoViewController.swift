@@ -216,7 +216,7 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
     ) -> UITableViewCell {
         let cell =
             tableView.dequeueReusableCell(indexPath: indexPath) as ReverseSubtitleTableViewCell
-        cell.titleLabel?.text = "Championship"
+        cell.titleLabel?.text = "Championship Qualification"
         cell.subtitleLabel?.text = regionalStanding?.advancement?.statusText
         cell.accessoryType = .none
         cell.selectionStyle = .none
