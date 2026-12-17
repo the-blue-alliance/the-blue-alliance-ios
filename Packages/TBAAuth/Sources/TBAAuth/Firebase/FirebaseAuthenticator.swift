@@ -16,12 +16,20 @@ final class FirebaseAuthenticator: FirebaseAuthenticating {
         Auth.auth().currentUser?.providerData.first?.providerID
     }
 
+    var providerIDs: [String] {
+        Auth.auth().currentUser?.providerData.map(\.providerID) ?? []
+    }
+
     func signIn(with credential: AuthCredential) async throws {
         _ = try await Auth.auth().signIn(with: credential)
     }
 
     func signOut() throws {
         try Auth.auth().signOut()
+    }
+
+    func revokeToken(withAuthorizationCode code: String) async throws {
+        try await Auth.auth().revokeToken(withAuthorizationCode: code)
     }
 
     func startListening(_ listener: @escaping (Bool) -> Void) {

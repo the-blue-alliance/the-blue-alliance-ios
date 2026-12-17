@@ -13,6 +13,7 @@ final class MockIdentityProvider: IdentityProviding {
     var credentialError: Error?
     var restoreError: Error?
     var restoredCredential: AuthCredential?
+    var stubbedRevocationCode: String?
 
     private(set) var credentialCallCount = 0
     private(set) var restoreCallCount = 0
@@ -47,6 +48,14 @@ final class MockIdentityProvider: IdentityProviding {
             throw restoreError
         }
         return restoredCredential
+    }
+
+    func revocationCode(presenting viewController: UIViewController) async throws -> String? {
+        callLog.append("\(kind.rawValue).revocationCode")
+        if let credentialError {
+            throw credentialError
+        }
+        return stubbedRevocationCode
     }
 
     func signOut() {

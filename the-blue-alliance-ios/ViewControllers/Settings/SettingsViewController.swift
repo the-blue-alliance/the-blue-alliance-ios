@@ -10,6 +10,7 @@ private enum SettingsSection: Int, CaseIterable {
     case networking
     case icons
     case privacy
+    case account
     case experimental
     case debug
 }
@@ -39,6 +40,10 @@ private enum PrivacyRow: Int, CaseIterable {
     case crashlytics
 }
 
+private enum AccountRow: Int, CaseIterable {
+    case delete
+}
+
 private enum DebugRow: Int, CaseIterable {
     case troubleshootNotifications
 }
@@ -55,6 +60,12 @@ private extension TBAAPI.CachePolicy {
 class SettingsViewController: TBATableViewController {
 
     private let pushService: any PushServiceProtocol
+
+    private var isDeletingAccount = false {
+        didSet {
+            setNeedsUpdateProperties()
+        }
+    }
 
     // MARK: - Init
 
@@ -95,6 +106,8 @@ class SettingsViewController: TBATableViewController {
 
         // Reading these here reloads the table when either one changes.
         _ = (isSignedIn, isMissingNotifications)
+        view.isUserInteractionEnabled = !isDeletingAccount
+        visibleSections = makeVisibleSections()
         tableView.reloadData()
     }
 
@@ -105,18 +118,21 @@ class SettingsViewController: TBATableViewController {
 
     /// Sections in display order. The icon picker is dropped when the system can't switch
     /// icons, or when no alternates ship, so we never render a section that can't do anything.
-    private lazy var visibleSections: [SettingsSection] = {
+    private lazy var visibleSections = makeVisibleSections()
+
+    private func makeVisibleSections() -> [SettingsSection] {
         let canSwitchIcons =
             UIApplication.shared.supportsAlternateIcons && !alternateAppIconNames.isEmpty
         return SettingsSection.allCases.filter { section in
             switch section {
             case .icons: return canSwitchIcons
+            case .account: return isSignedIn
             case .experimental:
                 return Self.showsExperimentalFeatures && !FeatureFlag.all.isEmpty
             default: return true
             }
         }
-    }()
+    }
 
     // Nothing behind a flag is ready for testers yet.
     private static var showsExperimentalFeatures: Bool {
@@ -152,6 +168,8 @@ class SettingsViewController: TBATableViewController {
             return appIconOptions.count
         case .privacy:
             return PrivacyRow.allCases.count
+        case .account:
+            return AccountRow.allCases.count
         case .experimental:
             return FeatureFlag.all.count
         case .debug:
@@ -175,6 +193,8 @@ class SettingsViewController: TBATableViewController {
             return "App Icon"
         case .privacy:
             return "Privacy"
+        case .account:
+            return "Account"
         case .experimental:
             return "Experimental"
         case .debug:
@@ -285,6 +305,19 @@ class SettingsViewController: TBATableViewController {
             cell.accessoryView = toggle
             cell.selectionStyle = .none
             return cell
+        case .account:
+            let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+            switch AccountRow.allCases[indexPath.row] {
+            case .delete:
+                cell.textLabel?.text = "Delete Account"
+                cell.textLabel?.textColor = .systemRed
+                if isDeletingAccount {
+                    let activityIndicator = UIActivityIndicatorView(style: .medium)
+                    activityIndicator.startAnimating()
+                    cell.accessoryView = activityIndicator
+                }
+            }
+            return cell
         case .experimental:
             let flag = FeatureFlag.all[indexPath.row]
             let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
@@ -368,6 +401,11 @@ class SettingsViewController: TBATableViewController {
                 }
             case .analytics, .crashlytics:
                 break
+            }
+        case .account:
+            switch AccountRow.allCases[indexPath.row] {
+            case .delete:
+                confirmDeleteAccount()
             }
         case .experimental:
             break
@@ -578,6 +616,67 @@ class SettingsViewController: TBATableViewController {
     private func applyCrashlyticsEnabled(_ enabled: Bool) {
         dependencies.appSettings.firebaseCollection.crashlyticsEnabled = enabled
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(enabled)
+    }
+
+    // MARK: - Account Methods
+
+    private func confirmDeleteAccount() {
+        let alert = UIAlertController(
+            title: "Delete Account?",
+            message:
+                "This deletes your TBA account everywhere, including your myTBA favorites and subscriptions, the devices that get your notifications, and your API keys. You can't undo this.",
+            preferredStyle: .alert
+        )
+        alert.addAction(
+            UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+                self?.deleteAccount()
+            }
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func deleteAccount() {
+        isDeletingAccount = true
+        Task {
+            defer { isDeletingAccount = false }
+            do {
+                try await dependencies.myTBASession.deleteAccount(presenting: self)
+                showAccountDeleted()
+            } catch AuthError.canceled {
+                return
+            } catch {
+                showDeleteAccountFailed(error)
+            }
+        }
+    }
+
+    private func showAccountDeleted() {
+        let alert = UIAlertController(
+            title: "Account Deleted",
+            message: "Your TBA account has been deleted.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Okay", style: .default))
+        present(alert, animated: true)
+    }
+
+    private func showDeleteAccountFailed(_ error: any Error) {
+        let alert = UIAlertController(
+            title: "Unable to Delete Account",
+            message:
+                "\(error.localizedDescription)\n\nYou can also delete your account on the website.",
+            preferredStyle: .alert
+        )
+        alert.addAction(
+            UIAlertAction(title: "Open Website", style: .default) { [weak self] _ in
+                if let url = URL(string: "https://www.thebluealliance.com/account/delete") {
+                    self?.openURL(url: url)
+                }
+            }
+        )
+        alert.addAction(UIAlertAction(title: "Okay", style: .cancel))
+        present(alert, animated: true)
     }
 
     // MARK: - Debug Methods

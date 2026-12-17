@@ -12,18 +12,50 @@ final class AppleIdentityProvider: NSObject, IdentityProviding {
     private var continuation: CheckedContinuation<ASAuthorization, Error>?
 
     func credential(presenting viewController: UIViewController) async throws -> AuthCredential {
-        guard continuation == nil else {
-            throw AuthError.canceled
-        }
-        guard let window = viewController.view.window else {
-            throw AuthError.noPresentationAnchor
-        }
         // Local, so a second tap can't clobber it and nothing outlives the call.
         let nonce = try Nonce()
 
         let request = ASAuthorizationAppleIDProvider().createRequest()
         request.requestedScopes = [.fullName, .email]
         request.nonce = nonce.sha256
+
+        let appleCredential = try await authorize(request, presenting: viewController)
+        guard let tokenData = appleCredential.identityToken,
+            let idToken = String(data: tokenData, encoding: .utf8)
+        else {
+            throw AuthError.missingIDToken(kind)
+        }
+
+        return OAuthProvider.appleCredential(
+            withIDToken: idToken,
+            rawNonce: nonce.raw,
+            fullName: appleCredential.fullName
+        )
+    }
+
+    func revocationCode(presenting viewController: UIViewController) async throws -> String? {
+        let appleCredential = try await authorize(
+            ASAuthorizationAppleIDProvider().createRequest(),
+            presenting: viewController
+        )
+        guard let codeData = appleCredential.authorizationCode,
+            let code = String(data: codeData, encoding: .utf8)
+        else {
+            throw AuthError.missingAuthorizationCode(kind)
+        }
+        return code
+    }
+
+    private func authorize(
+        _ request: ASAuthorizationAppleIDRequest,
+        presenting viewController: UIViewController
+    ) async throws -> ASAuthorizationAppleIDCredential {
+        guard continuation == nil else {
+            throw AuthError.canceled
+        }
+        guard let window = viewController.view.window else {
+            throw AuthError.noPresentationAnchor
+        }
 
         anchor = window
         let authorization: ASAuthorization = try await withCheckedThrowingContinuation {
@@ -41,17 +73,7 @@ final class AppleIdentityProvider: NSObject, IdentityProviding {
         else {
             throw AuthError.unexpectedCredentialType
         }
-        guard let tokenData = appleCredential.identityToken,
-            let idToken = String(data: tokenData, encoding: .utf8)
-        else {
-            throw AuthError.missingIDToken(kind)
-        }
-
-        return OAuthProvider.appleCredential(
-            withIDToken: idToken,
-            rawNonce: nonce.raw,
-            fullName: appleCredential.fullName
-        )
+        return appleCredential
     }
 
     // Apple keeps no local session; signing out of Firebase is the whole story.

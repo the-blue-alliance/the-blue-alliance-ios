@@ -11,6 +11,8 @@ final class MockFirebaseAuthenticator: FirebaseAuthenticating {
 
     var isSignedIn: Bool
     var currentProviderID: String?
+    var providerIDs: [String] = []
+    var revokeError: Error?
     var signInError: Error?
     var signOutError: Error?
 
@@ -44,6 +46,13 @@ final class MockFirebaseAuthenticator: FirebaseAuthenticating {
         }
         isSignedIn = false
         currentProviderID = nil
+    }
+
+    func revokeToken(withAuthorizationCode code: String) async throws {
+        callLog.append("firebase.revokeToken(\(code))")
+        if let revokeError {
+            throw revokeError
+        }
     }
 
     func startListening(_ listener: @escaping (Bool) -> Void) {

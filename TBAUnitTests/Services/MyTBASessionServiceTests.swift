@@ -219,6 +219,66 @@ struct MyTBASessionServiceTests {
         #expect(harness.stores.subscriptions.subscriptions.count == 1)
     }
 
+    // MARK: - Delete account
+
+    @Test func deleteAccountRevokesThenDeletesThenSignsOut() async throws {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        Self.seedStores(harness)
+
+        try await harness.service.deleteAccount(presenting: UIViewController())
+
+        #expect(
+            harness.callLog.entries == [
+                "auth.revokeProviderAccess", "push.cancelTBARegistration", "myTBA.deleteAccount",
+                "auth.signOut",
+            ]
+        )
+        #expect(harness.stores.favorites.favorites.isEmpty)
+        #expect(harness.stores.subscriptions.subscriptions.isEmpty)
+    }
+
+    @Test func cancelingTheAppleSheetDeletesNothing() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        Self.seedStores(harness)
+        harness.authService.revokeError = AuthError.canceled
+
+        await #expect(throws: AuthError.canceled) {
+            try await harness.service.deleteAccount(presenting: UIViewController())
+        }
+        #expect(harness.callLog.entries == ["auth.revokeProviderAccess"])
+        #expect(harness.stores.favorites.favorites.count == 1)
+    }
+
+    @Test func deleteAccountStaysSignedInWhenTheServerRefuses() async {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        Self.seedStores(harness)
+        harness.myTBA.deleteAccountError = MyTBAError.error(403, "App Check verification failed")
+
+        await #expect(throws: MyTBAError.error(403, "App Check verification failed")) {
+            try await harness.service.deleteAccount(presenting: UIViewController())
+        }
+        #expect(harness.callLog.entries.last == "push.registerWithTBA")
+        #expect(harness.authService.signOutCallCount == 0)
+        #expect(harness.reporter.errors.count == 1)
+        #expect(harness.stores.favorites.favorites.count == 1)
+        #expect(harness.stores.subscriptions.subscriptions.count == 1)
+    }
+
+    @Test func deleteAccountSucceedsWhenOnlyTheLocalSignOutFails() async throws {
+        let harness = Self.makeHarness()
+        defer { try? FileManager.default.removeItem(at: harness.directory) }
+        Self.seedStores(harness)
+        harness.authService.signOutError = MockError.boom
+
+        try await harness.service.deleteAccount(presenting: UIViewController())
+
+        #expect(harness.reporter.errors.count == 1)
+        #expect(harness.stores.favorites.favorites.isEmpty)
+    }
+
     // MARK: - Refresh
 
     private static func waitForFavorites(_ harness: Harness, keys: [String]) async -> [String] {

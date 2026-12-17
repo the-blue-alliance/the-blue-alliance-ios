@@ -27,6 +27,19 @@ final class MockIDTokenProvider: IDTokenProvider {
     }
 }
 
+@MainActor
+final class MockAppCheckTokenProvider: AppCheckTokenProvider {
+    var stubbedToken = "mock-app-check-token"
+    var stubbedError: Error?
+
+    func appCheckToken() async throws -> String {
+        if let stubbedError {
+            throw stubbedError
+        }
+        return stubbedToken
+    }
+}
+
 struct MissingFixture: Error {
     let name: String
 }
@@ -37,6 +50,7 @@ final class MockMyTBA: MyTBA {
     let session = MockURLSession()
     let fidProvider = MockFIDProvider()
     let idTokenProvider = MockIDTokenProvider()
+    let appCheckTokenProvider = MockAppCheckTokenProvider()
 
     init() {
         super.init(
@@ -44,6 +58,7 @@ final class MockMyTBA: MyTBA {
             deviceName: "MyTBATesting",
             fidProvider: fidProvider,
             idTokenProvider: idTokenProvider,
+            appCheckTokenProvider: appCheckTokenProvider,
             urlSession: session
         )
     }
