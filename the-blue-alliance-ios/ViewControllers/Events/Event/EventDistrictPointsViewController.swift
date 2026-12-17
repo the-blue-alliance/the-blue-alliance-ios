@@ -27,12 +27,9 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    init(event: Event, dependencies: Dependencies) {
-        self.eventKey = event.key
+    init(eventKey: EventKey, dependencies: Dependencies) {
+        self.eventKey = eventKey
         super.init(dependencies: dependencies)
-
-        navigationItem.title = "District Points"
-        navigationItem.subtitle = "@ \(event.friendlyNameWithYear)"
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -46,12 +43,6 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(RankingTableViewCell.self)
         tableView.dataSource = dataSource
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        dependencies.reporter.log("Event District Points: \(eventKey)")
     }
 
     // MARK: UITableView Delegate
