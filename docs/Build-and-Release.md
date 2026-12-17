@@ -101,6 +101,7 @@ fastlane is not installed locally. The `Gemfile` lives in `fastlane/`, so `bundl
 
 ```
 $ brew install ruby
+$ export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 $ export BUNDLE_GEMFILE=fastlane/Gemfile
 $ bundle install
 $ bundle exec fastlane match

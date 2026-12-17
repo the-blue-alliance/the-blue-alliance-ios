@@ -18,11 +18,13 @@ The minimum OS version is generally kept as close to the most recent major iOS r
 
 Distribution certificates are valid for one year. The expired certificate must be deleted before generating a new one. You'll need access to the Apple Developer account and the certificates repo to do this.
 
-This is the only workflow left that needs Ruby locally — `match` has no first-party
-equivalent, and fastlane is not installed on developer machines. Install it first:
+Signing is the only work left that needs Ruby locally — `match` has no first-party
+equivalent, and fastlane is not installed on developer machines. Install it first. The `export`
+is needed in each new terminal, since macOS's own Ruby is too old and Homebrew doesn't replace it:
 
 ```
 $ brew install ruby
+$ export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 
 $ git clone git@github.com:ZachOrr/tba-ios-certificates.git
 $ cd tba-ios-certificates
@@ -45,6 +47,17 @@ $ bundle exec fastlane match
 ```
 
 This is only necessary if you intend to ship a build manually from your local machine — under normal operation CI handles signing.
+
+## Regenerate the Provisioning Profile
+
+Changing a capability on the App ID in the Apple Developer portal (App Attest, for example) invalidates the App Store provisioning profile, and CI can't sign a release until it's regenerated. The certificate stays the same. With Ruby and the certificates repo set up as above:
+
+```
+$ cd tba-ios-certificates
+$ bundle install
+$ bundle exec fastlane match --force
+$ git pull
+```
 
 ## Generate APNs Authentication Key
 
