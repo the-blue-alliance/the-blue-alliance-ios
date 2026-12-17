@@ -9,6 +9,9 @@ protocol DistrictTeamSummaryViewControllerDelegate: AnyObject {
 nonisolated private enum SummaryRow: Hashable {
     case rank(Int)
     case eventPoints(DistrictRanking.EventPointsPayloadPayload)
+    case rookieBonus(Int)
+    case otherBonus(Int)
+    case adjustments(Int)
     case totalPoints(Int)
 }
 
@@ -65,6 +68,21 @@ class DistrictTeamSummaryViewController: TBATableViewController, Refreshable {
                 cell.subtitleLabel.text = "\(points.total) Points"
                 cell.selectionStyle = .default
                 cell.accessoryType = .disclosureIndicator
+            case .rookieBonus(let points):
+                cell.titleLabel.text = "Rookie Bonus"
+                cell.subtitleLabel.text = "\(points) Points"
+                cell.selectionStyle = .none
+                cell.accessoryType = .none
+            case .otherBonus(let points):
+                cell.titleLabel.text = "Other Bonus"
+                cell.subtitleLabel.text = "\(points) Points"
+                cell.selectionStyle = .none
+                cell.accessoryType = .none
+            case .adjustments(let points):
+                cell.titleLabel.text = "Adjustments"
+                cell.subtitleLabel.text = "\(points) Points"
+                cell.selectionStyle = .none
+                cell.accessoryType = .none
             case .totalPoints(let total):
                 cell.titleLabel.text = "Total Points"
                 cell.subtitleLabel.text = "\(total) Points"
@@ -78,6 +96,15 @@ class DistrictTeamSummaryViewController: TBATableViewController, Refreshable {
     private func applyRanking() {
         var rows: [SummaryRow] = [.rank(ranking.rank)]
         rows += ranking.eventPoints.map { .eventPoints($0) }
+        if ranking.rookieBonus != 0 {
+            rows.append(.rookieBonus(ranking.rookieBonus))
+        }
+        if let otherBonus = ranking.otherBonus, otherBonus != 0 {
+            rows.append(.otherBonus(otherBonus))
+        }
+        if let adjustments = ranking.adjustments, adjustments != 0 {
+            rows.append(.adjustments(adjustments))
+        }
         rows.append(.totalPoints(ranking.pointTotal))
 
         var snapshot = NSDiffableDataSourceSnapshot<String, SummaryRow>()
