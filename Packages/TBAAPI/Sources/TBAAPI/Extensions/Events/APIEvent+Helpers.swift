@@ -96,6 +96,7 @@ extension Event {
     public var isPreseason: Bool { eventTypeEnum == .preseason }
     public var isOffseason: Bool { eventTypeEnum == .offseason }
     public var isRegional: Bool { eventTypeEnum == .regional }
+    public var isRegionalPoolEvent: Bool { isRegional && year >= RegionalAdvancement.firstYear }
     public var isUnlabeled: Bool { eventTypeEnum == .unlabeled }
 
     public var hasWebsite: Bool {

@@ -4,6 +4,7 @@ extension CompLevel {
 
     public var sortOrder: Int {
         switch self {
+        case .pm: return -1
         case .qm: return 0
         case .ef: return 1
         case .qf: return 2
@@ -14,6 +15,7 @@ extension CompLevel {
 
     public var level: String {
         switch self {
+        case .pm: return "Practice"
         case .qm: return "Qualification"
         case .ef: return "Eighth-Finals"
         case .qf: return "Quarterfinals"
@@ -24,6 +26,7 @@ extension CompLevel {
 
     public var levelShort: String {
         switch self {
+        case .pm: return "Practice"
         case .qm: return "Quals"
         case .ef: return "Eighths"
         case .qf: return "Quarters"

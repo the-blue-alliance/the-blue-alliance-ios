@@ -37,12 +37,12 @@ struct EventViewControllerTests {
         #expect(controller.rootStackView.arrangedSubviews.count == onlineCount)
     }
 
-    private static func event() -> Event {
+    private static func event(eventType: EventType = ._0) -> Event {
         Event(
             key: "2026casj",
             name: "Silicon Valley Regional",
             eventCode: "casj",
-            eventType: ._0,
+            eventType: eventType,
             startDate: "2026-03-26",
             endDate: "2026-03-29",
             year: 2026,
@@ -118,7 +118,7 @@ struct EventViewControllerTests {
         let screens: [(show: (EventViewController) -> Void, title: String)] = [
             ({ $0.showAlliances() }, "Alliances"),
             ({ $0.showAwards() }, "Awards"),
-            ({ $0.showDistrictPoints() }, "District Points"),
+            ({ $0.showDistrictPoints() }, "Regional Pool Points"),
         ]
         for screen in screens {
             let controller = EventViewController(event: event, dependencies: Dependencies.mock())
@@ -132,6 +132,20 @@ struct EventViewControllerTests {
             #expect(pushed?.navigationItem.title == screen.title)
             #expect(pushed?.navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
         }
+    }
+
+    @Test func districtEventsPushDistrictPoints() {
+        let controller = EventViewController(
+            event: Self.event(eventType: ._1),
+            dependencies: Dependencies.mock()
+        )
+        let navigationController = UINavigationController(rootViewController: controller)
+        controller.showDistrictPoints()
+
+        let pushed = navigationController.topViewController
+        pushed?.loadViewIfNeeded()
+        pushed?.updatePropertiesIfNeeded()
+        #expect(pushed?.navigationItem.title == "District Points")
     }
 
 }

@@ -7,6 +7,7 @@ struct APIMatchHelpersTests {
     // MARK: - CompLevel
 
     @Test func compLevel_sortOrder() {
+        #expect(CompLevel.pm.sortOrder == -1)
         #expect(CompLevel.qm.sortOrder == 0)
         #expect(CompLevel.ef.sortOrder == 1)
         #expect(CompLevel.qf.sortOrder == 2)
@@ -15,6 +16,7 @@ struct APIMatchHelpersTests {
     }
 
     @Test func compLevel_level() {
+        #expect(CompLevel.pm.level == "Practice")
         #expect(CompLevel.qm.level == "Qualification")
         #expect(CompLevel.ef.level == "Eighth-Finals")
         #expect(CompLevel.qf.level == "Quarterfinals")
@@ -23,6 +25,7 @@ struct APIMatchHelpersTests {
     }
 
     @Test func compLevel_levelShort() {
+        #expect(CompLevel.pm.levelShort == "Practice")
         #expect(CompLevel.qm.levelShort == "Quals")
         #expect(CompLevel.ef.levelShort == "Eighths")
         #expect(CompLevel.qf.levelShort == "Quarters")

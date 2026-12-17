@@ -233,6 +233,7 @@ class TeamSummaryViewController: TBATableViewController, Refreshable {
         let compLevel: String = {
             // Map the playoff-level enum values to the human-readable level.
             switch level {
+            case .pm: return "Practice"
             case .qm: return "Qualification"
             case .ef: return "Octofinals"
             case .qf: return "Quarterfinals"

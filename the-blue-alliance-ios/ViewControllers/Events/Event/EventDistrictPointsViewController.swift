@@ -19,6 +19,7 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
     weak var delegate: (any EventDistrictPointsViewControllerDelegate)?
 
     private let eventKey: EventKey
+    private let isRegional: Bool
 
     private lazy var dataSource: TableViewDataSource<String, TeamDistrictPointsRow> =
         makeDataSource()
@@ -27,8 +28,9 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    init(eventKey: EventKey, dependencies: Dependencies) {
+    init(eventKey: EventKey, isRegional: Bool, dependencies: Dependencies) {
         self.eventKey = eventKey
+        self.isRegional = isRegional
         super.init(dependencies: dependencies)
     }
 
@@ -63,7 +65,7 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
                 rank: "Rank \(indexPath.row + 1)",
                 teamKey: row.teamKey,
                 points: row.total,
-                team: team
+                nickname: team?.displayNickname
             )
             return cell
         }
@@ -98,7 +100,12 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
             guard let self else { return }
             // Task handles instead of async let, see #996.
             let pointsHandle = Task {
-                try await self.dependencies.api.eventDistrictPoints(key: self.eventKey)
+                if self.isRegional {
+                    return try await self.dependencies.api.regionalChampsPoolPoints(
+                        key: self.eventKey
+                    )
+                }
+                return try await self.dependencies.api.eventDistrictPoints(key: self.eventKey)
             }
             let teamsHandle = Task {
                 try? await self.dependencies.api.eventTeamsSimple(key: self.eventKey)
@@ -112,5 +119,7 @@ class EventDistrictPointsViewController: TBATableViewController, Refreshable {
         }
     }
 
-    var noDataText: String? { "No district points for event" }
+    var noDataText: String? {
+        isRegional ? "No regional pool points for event" : "No district points for event"
+    }
 }

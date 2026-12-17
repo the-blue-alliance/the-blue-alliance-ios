@@ -4,11 +4,13 @@ import UIKit
 
 protocol TeamInfoViewControllerDelegate: AnyObject {
     func districtRankingSelected(_ ranking: DistrictRanking, district: District)
+    func regionalPoolSelected()
 }
 
 nonisolated private enum TeamInfoSection: Int {
     case info
     case district
+    case regionalPool
 }
 
 nonisolated private enum TeamInfoItem {
@@ -16,6 +18,8 @@ nonisolated private enum TeamInfoItem {
     case rookieYear
     case sponsors
     case districtRanking
+    case regionalPoolRank
+    case championship
 }
 
 class TeamInfoViewController: TBATableViewController, Refreshable {
@@ -27,11 +31,13 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         didSet {
             guard oldValue != year else { return }
             districtStanding = nil
+            regionalStanding = nil
             updateTeamInfo()
             refresh()
         }
     }
     private var districtStanding: (district: District, ranking: DistrictRanking)?
+    private var regionalStanding: (ranking: RegionalRanking, advancement: RegionalAdvancement?)?
 
     private lazy var dataSource: TableViewDataSource<TeamInfoSection, TeamInfoItem> =
         makeDataSource()
@@ -88,6 +94,10 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
                     return self.tableView(tableView, sponsorCellForRowAt: indexPath)
                 case .districtRanking:
                     return self.tableView(tableView, districtRankingCellForRowAt: indexPath)
+                case .regionalPoolRank:
+                    return self.tableView(tableView, regionalPoolRankCellForRowAt: indexPath)
+                case .championship:
+                    return self.tableView(tableView, championshipCellForRowAt: indexPath)
                 }
             }
         )
@@ -121,6 +131,16 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         if districtStanding != nil {
             snapshot.appendSections([.district])
             snapshot.appendItems([.districtRanking], toSection: .district)
+        }
+
+        // Regional Pool
+        if let regionalStanding {
+            var regionalPoolItems: [TeamInfoItem] = [.regionalPoolRank]
+            if regionalStanding.advancement?.statusText != nil {
+                regionalPoolItems.append(.championship)
+            }
+            snapshot.appendSections([.regionalPool])
+            snapshot.appendItems(regionalPoolItems, toSection: .regionalPool)
         }
 
         dataSource.applySnapshotUsingReloadData(snapshot)
@@ -174,6 +194,35 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         return cell
     }
 
+    private func tableView(
+        _ tableView: UITableView,
+        regionalPoolRankCellForRowAt indexPath: IndexPath
+    ) -> UITableViewCell {
+        let cell =
+            tableView.dequeueReusableCell(indexPath: indexPath) as ReverseSubtitleTableViewCell
+        cell.titleLabel?.text = "Regional Pool"
+        if let regionalStanding {
+            cell.subtitleLabel?.text =
+                "Rank \(regionalStanding.ranking.rank) · \(regionalStanding.ranking.pointTotal) Points"
+        }
+        cell.accessoryType = .disclosureIndicator
+        cell.selectionStyle = .default
+        return cell
+    }
+
+    private func tableView(
+        _ tableView: UITableView,
+        championshipCellForRowAt indexPath: IndexPath
+    ) -> UITableViewCell {
+        let cell =
+            tableView.dequeueReusableCell(indexPath: indexPath) as ReverseSubtitleTableViewCell
+        cell.titleLabel?.text = "Championship Qualification"
+        cell.subtitleLabel?.text = regionalStanding?.advancement?.statusText
+        cell.accessoryType = .none
+        cell.selectionStyle = .none
+        return cell
+    }
+
     private func tableView(_ tableView: UITableView, sponsorCellForRowAt indexPath: IndexPath)
         -> UITableViewCell
     {
@@ -213,6 +262,8 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
                     district: districtStanding.district
                 )
             }
+        case .regionalPoolRank:
+            delegate?.regionalPoolSelected()
         default:
             break
         }
@@ -227,18 +278,25 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             guard let self else { return }
             // Task handles instead of async let, see #996.
             let teamHandle = Task { try await self.api.team(key: self.state.key) }
-            let districtHandle = Task { await self.loadDistrictRanking() }
+            let standingHandle = Task { await self.loadStanding() }
 
             self.state = .team(try await teamHandle.value)
-            await districtHandle.value
+            await standingHandle.value
             self.updateTeamInfo()
         }
     }
 
-    private func loadDistrictRanking() async {
+    private func loadStanding() async {
         guard let year else { return }
         let districts = try? await api.teamDistricts(key: state.key)
-        guard let district = districts?.first(where: { $0.year == year }) else { return }
+        if let district = districts?.first(where: { $0.year == year }) {
+            await loadDistrictRanking(district: district, year: year)
+        } else if year >= RegionalAdvancement.firstYear {
+            await loadRegionalRanking(year: year)
+        }
+    }
+
+    private func loadDistrictRanking(district: District, year: Int) async {
         let rankings = try? await api.districtRankings(key: district.key)
         // Rankings list every district team before its first event, at 0 points.
         guard self.year == year,
@@ -246,5 +304,19 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
             !ranking.eventPoints.isEmpty
         else { return }
         districtStanding = (district, ranking)
+    }
+
+    private func loadRegionalRanking(year: Int) async {
+        // Task handles instead of async let, see #996.
+        let rankingsHandle = Task { try? await self.api.regionalRankings(year: year) }
+        let advancementHandle = Task { try? await self.api.regionalAdvancement(year: year) }
+
+        let rankings = await rankingsHandle.value
+        let advancement = await advancementHandle.value
+        guard self.year == year,
+            let ranking = rankings?.first(where: { $0.teamKey == state.key }),
+            !ranking.eventPoints.isEmpty
+        else { return }
+        regionalStanding = (ranking, advancement?[state.key])
     }
 }

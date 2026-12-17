@@ -130,6 +130,26 @@ nonisolated extension TBAAPI {
         }
     }
 
+    public func regionalChampsPoolPoints(key eventKey: EventKey) async throws
+        -> EventDistrictPoints
+    {
+        let response = try await client.getRegionalChampsPoolPoints(
+            path: .init(eventKey: eventKey)
+        )
+        switch response {
+        case .ok(let ok):
+            return try ok.body.json
+        case .notModified:
+            throw TBAAPIError.notModified
+        case .unauthorized:
+            throw TBAAPIError.unauthorized
+        case .notFound:
+            throw TBAAPIError.notFound
+        case .undocumented(let statusCode, _):
+            throw TBAAPIError.unexpectedStatus(statusCode)
+        }
+    }
+
     public func eventInsights(key eventKey: EventKey) async throws -> EventInsights {
         let response = try await client.getEventInsights(path: .init(eventKey: eventKey))
         switch response {

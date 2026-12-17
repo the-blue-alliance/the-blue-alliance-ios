@@ -286,6 +286,12 @@ struct APIEventHelpersTests {
         #expect(!makeEvent(key: "x", year: 2020, eventType: .district).isRegional)
     }
 
+    @Test func isRegionalPoolEvent() {
+        #expect(makeEvent(key: "x", year: 2025, eventType: .regional).isRegionalPoolEvent)
+        #expect(!makeEvent(key: "x", year: 2024, eventType: .regional).isRegionalPoolEvent)
+        #expect(!makeEvent(key: "x", year: 2025, eventType: .district).isRegionalPoolEvent)
+    }
+
     @Test func isUnlabeled() {
         #expect(makeEvent(key: "x", year: 2020, eventType: .unlabeled).isUnlabeled)
         #expect(!makeEvent(key: "x", year: 2020).isUnlabeled)

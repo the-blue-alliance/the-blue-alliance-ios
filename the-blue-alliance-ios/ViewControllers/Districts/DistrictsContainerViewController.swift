@@ -84,4 +84,12 @@ extension DistrictsContainerViewController: DistrictsViewControllerDelegate {
         navigationController?.pushViewController(districtViewController, animated: true)
     }
 
+    func regionalAdvancementSelected() {
+        let regionalAdvancementViewController = RegionalAdvancementViewController(
+            year: year,
+            dependencies: dependencies
+        )
+        navigationController?.pushViewController(regionalAdvancementViewController, animated: true)
+    }
+
 }
