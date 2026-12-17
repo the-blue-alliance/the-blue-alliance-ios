@@ -81,6 +81,7 @@ struct SettingsViewControllerTests {
         }
 
         let section = try #require(accountSection())
+        #expect(section == tableView.numberOfSections - 1)
         let cell = settings.tableView(
             tableView,
             cellForRowAt: IndexPath(row: 0, section: section)
@@ -101,12 +102,16 @@ struct SettingsViewControllerTests {
         )
         settings.loadViewIfNeeded()
         let tableView = try #require(settings.tableView)
-        let debug = settings.numberOfSections(in: tableView) - 1
+        let debug = try #require(
+            (0..<tableView.numberOfSections).first {
+                settings.tableView(tableView, titleForFooterInSection: $0)?
+                    .hasPrefix("The Blue Alliance for iOS") == true
+            }
+        )
 
         #expect(
             settings.tableView(tableView, numberOfRowsInSection: debug) == (isSignedIn ? 1 : 0)
         )
-        #expect(settings.tableView(tableView, titleForFooterInSection: debug) != nil)
     }
 
 }

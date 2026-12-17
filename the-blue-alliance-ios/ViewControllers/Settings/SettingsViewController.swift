@@ -10,9 +10,9 @@ private enum SettingsSection: Int, CaseIterable {
     case networking
     case icons
     case privacy
-    case account
     case experimental
     case debug
+    case account
 }
 
 private enum InfoRow: String, CaseIterable {
@@ -646,7 +646,7 @@ class SettingsViewController: TBATableViewController {
             } catch AuthError.canceled {
                 return
             } catch {
-                showDeleteAccountFailed(error)
+                showDeleteAccountFailed()
             }
         }
     }
@@ -661,11 +661,11 @@ class SettingsViewController: TBATableViewController {
         present(alert, animated: true)
     }
 
-    private func showDeleteAccountFailed(_ error: any Error) {
+    private func showDeleteAccountFailed() {
         let alert = UIAlertController(
             title: "Unable to Delete Account",
             message:
-                "\(error.localizedDescription)\n\nYou can also delete your account on the website.",
+                "Check your connection and try again, or delete your account on the website.",
             preferredStyle: .alert
         )
         alert.addAction(
