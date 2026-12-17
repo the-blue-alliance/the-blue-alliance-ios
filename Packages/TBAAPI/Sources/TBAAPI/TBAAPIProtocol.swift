@@ -36,6 +36,7 @@ public protocol TBAAPIProtocol: Sendable {
     func eventAlliances(key eventKey: EventKey) async throws -> [EliminationAlliance]?
     func eventAwards(key eventKey: EventKey) async throws -> [Award]
     func eventDistrictPoints(key eventKey: EventKey) async throws -> EventDistrictPoints
+    func regionalChampsPoolPoints(key eventKey: EventKey) async throws -> EventDistrictPoints
     func eventInsights(key eventKey: EventKey) async throws -> EventInsights
     func eventMatches(key eventKey: EventKey) async throws -> [Match]
     func match(key matchKey: String) async throws -> Match
@@ -47,4 +48,8 @@ public protocol TBAAPIProtocol: Sendable {
     func districtTeams(key districtKey: String) async throws -> [Team]
     func districtTeamsSimple(key districtKey: String) async throws -> [TeamSimple]
     func districtRankings(key districtKey: String) async throws -> [DistrictRanking]?
+
+    // Regional Advancement
+    func regionalAdvancement(year: Int) async throws -> [TeamKey: RegionalAdvancement]?
+    func regionalRankings(year: Int) async throws -> [RegionalRanking]?
 }

@@ -145,7 +145,9 @@ class EventInfoViewController: TBATableViewController, Refreshable {
                     return cell
                 case .districtPoints:
                     let cell = self.tableView(tableView, detailCellForRowAtIndexPath: indexPath)
-                    cell.textLabel?.text = "District Points"
+                    cell.textLabel?.text =
+                        self.state.event?.isRegional == true
+                        ? "Regional Pool Points" : "District Points"
                     return cell
                 case .insights:
                     let cell = self.tableView(tableView, detailCellForRowAtIndexPath: indexPath)
@@ -208,9 +210,10 @@ class EventInfoViewController: TBATableViewController, Refreshable {
 
         // Detail rows render even before the event loads so the view isn't
         // a single-row ghost during push. districtPoints is event-dependent
-        // so it only appears once we know the event has a district.
+        // so it only appears once we know the event has a district or a
+        // regional pool.
         var detailItems: [EventInfoItem] = [.alliances, .insights, .awards]
-        if state.event?.district != nil {
+        if let event = state.event, event.district != nil || event.isRegionalPoolEvent {
             detailItems.insert(.districtPoints, at: 1)
         }
         snapshot.appendSections([.detail])

@@ -16,12 +16,13 @@ class EventDistrictPointsContainerViewController: ContainerViewController {
 
         districtPointsViewController = EventDistrictPointsViewController(
             eventKey: event.key,
+            isRegional: event.isRegional,
             dependencies: dependencies
         )
 
         super.init(
             viewControllers: [districtPointsViewController],
-            navigationTitle: "District Points",
+            navigationTitle: event.isRegional ? "Regional Pool Points" : "District Points",
             navigationSubtitle: "@ \(event.friendlyNameWithYear)",
             dependencies: dependencies
         )
@@ -38,7 +39,8 @@ class EventDistrictPointsContainerViewController: ContainerViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        dependencies.reporter.log("Event District Points: \(event.key)")
+        let screen = event.isRegional ? "Event Regional Pool Points" : "Event District Points"
+        dependencies.reporter.log("\(screen): \(event.key)")
     }
 
 }

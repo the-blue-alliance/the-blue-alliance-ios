@@ -33,6 +33,9 @@ final class MockTBAAPI: TBAAPIProtocol {
     var teamEventsByYear: [Int: [Event]] = [:]
     var districtsByTeamKey: [TeamKey: [District]] = [:]
     var rankingsByDistrictKey: [String: [DistrictRanking]] = [:]
+    var districtsByYear: [Int: [District]] = [:]
+    var regionalRankingsByYear: [Int: [RegionalRanking]] = [:]
+    var regionalAdvancementByYear: [Int: [TeamKey: RegionalAdvancement]] = [:]
     /// Latency applied to every stubbed endpoint, so tests can interleave work
     /// with in-flight requests the way the network does.
     var latency: Duration = .zero
@@ -105,13 +108,18 @@ final class MockTBAAPI: TBAAPIProtocol {
     func eventDistrictPoints(key eventKey: EventKey) async throws -> EventDistrictPoints {
         throw Unstubbed()
     }
+    func regionalChampsPoolPoints(key eventKey: EventKey) async throws -> EventDistrictPoints {
+        throw Unstubbed()
+    }
     func eventInsights(key eventKey: EventKey) async throws -> EventInsights { throw Unstubbed() }
     func eventMatches(key eventKey: EventKey) async throws -> [Match] { throw Unstubbed() }
     func match(key matchKey: String) async throws -> Match {
         try await stub(matchesByKey[matchKey])
     }
     func eventOPRs(key eventKey: EventKey) async throws -> EventOPRs { throw Unstubbed() }
-    func districtsByYear(_ year: Int) async throws -> [District] { throw Unstubbed() }
+    func districtsByYear(_ year: Int) async throws -> [District] {
+        try await stub(districtsByYear[year])
+    }
     func districtEvents(key districtKey: String) async throws -> [Event] { throw Unstubbed() }
     func districtTeams(key districtKey: String) async throws -> [Team] { throw Unstubbed() }
     func districtTeamsSimple(key districtKey: String) async throws -> [TeamSimple] {
@@ -119,6 +127,12 @@ final class MockTBAAPI: TBAAPIProtocol {
     }
     func districtRankings(key districtKey: String) async throws -> [DistrictRanking]? {
         try await stub(rankingsByDistrictKey[districtKey])
+    }
+    func regionalAdvancement(year: Int) async throws -> [TeamKey: RegionalAdvancement]? {
+        try await stub(regionalAdvancementByYear[year])
+    }
+    func regionalRankings(year: Int) async throws -> [RegionalRanking]? {
+        try await stub(regionalRankingsByYear[year])
     }
 
 }

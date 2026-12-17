@@ -4,6 +4,12 @@ import UIKit
 
 protocol DistrictsViewControllerDelegate: AnyObject {
     func districtSelected(_ district: District)
+    func regionalAdvancementSelected()
+}
+
+nonisolated private enum DistrictsItem: Hashable {
+    case regionalAdvancement
+    case district(District)
 }
 
 class DistrictsViewController: TBATableViewController, Refreshable {
@@ -17,8 +23,8 @@ class DistrictsViewController: TBATableViewController, Refreshable {
         }
     }
 
-    private var districts: [District] = []
-    private lazy var dataSource: TableViewDataSource<String, District> = makeDataSource()
+    private var items: [DistrictsItem] = []
+    private lazy var dataSource: TableViewDataSource<String, DistrictsItem> = makeDataSource()
 
     // MARK: - Init
 
@@ -38,26 +44,39 @@ class DistrictsViewController: TBATableViewController, Refreshable {
         super.viewDidLoad()
 
         tableView.dataSource = dataSource
+        apply([])
     }
 
     // MARK: UITableView Delegate
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let district = dataSource.itemIdentifier(for: indexPath) else { return }
-        delegate?.districtSelected(district)
+        switch dataSource.itemIdentifier(for: indexPath) {
+        case .regionalAdvancement:
+            delegate?.regionalAdvancementSelected()
+        case .district(let district):
+            delegate?.districtSelected(district)
+        case nil:
+            break
+        }
     }
 
     // MARK: Table View Data Source
 
-    private func makeDataSource() -> TableViewDataSource<String, District> {
-        let dataSource = TableViewDataSource<String, District>(tableView: tableView) {
+    private func makeDataSource() -> TableViewDataSource<String, DistrictsItem> {
+        let dataSource = TableViewDataSource<String, DistrictsItem>(tableView: tableView) {
             tableView,
             indexPath,
-            district in
+            item in
             let cell = tableView.dequeueReusableCell(indexPath: indexPath) as BasicTableViewCell
-            cell.textLabel?.text = district.displayName
             cell.accessoryType = .disclosureIndicator
-            cell.accessibilityIdentifier = "district.\(district.key)"
+            switch item {
+            case .regionalAdvancement:
+                cell.textLabel?.text = "Regional Advancement"
+                cell.accessibilityIdentifier = "district.regional"
+            case .district(let district):
+                cell.textLabel?.text = district.displayName
+                cell.accessibilityIdentifier = "district.\(district.key)"
+            }
             return cell
         }
         dataSource.noDataDelegate = self
@@ -65,18 +84,23 @@ class DistrictsViewController: TBATableViewController, Refreshable {
     }
 
     private func apply(_ districts: [District]) {
-        let sorted = districts.sorted { $0.displayName < $1.displayName }
-        self.districts = sorted
+        var items = districts.sorted { $0.displayName < $1.displayName }.map {
+            DistrictsItem.district($0)
+        }
+        if year >= RegionalAdvancement.firstYear {
+            items.insert(.regionalAdvancement, at: 0)
+        }
+        self.items = items
 
-        var snapshot = NSDiffableDataSourceSnapshot<String, District>()
+        var snapshot = NSDiffableDataSourceSnapshot<String, DistrictsItem>()
         snapshot.appendSections([""])
-        snapshot.appendItems(sorted, toSection: "")
+        snapshot.appendItems(items, toSection: "")
         dataSource.applySnapshotUsingReloadData(snapshot)
     }
 
     // MARK: - Refreshable
 
-    var isDataSourceEmpty: Bool { districts.isEmpty }
+    var isDataSourceEmpty: Bool { items.isEmpty }
 
     func refresh() {
         runRefresh { [weak self] in

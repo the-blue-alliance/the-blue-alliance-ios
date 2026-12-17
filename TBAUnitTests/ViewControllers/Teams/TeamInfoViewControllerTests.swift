@@ -18,9 +18,16 @@ struct TeamInfoViewControllerTests {
         qualPoints: 34
     )
 
-    private static func makeAPI(
-        eventPoints: [DistrictRanking.EventPointsPayloadPayload]
-    ) -> MockTBAAPI {
+    private static let playedRegional = RegionalRanking.EventPointsPayloadPayload(
+        total: 72,
+        alliancePoints: 16,
+        elimPoints: 20,
+        awardPoints: 5,
+        eventKey: "2025casj",
+        qualPoints: 31
+    )
+
+    private static func makeAPI() -> MockTBAAPI {
         let api = MockTBAAPI()
         api.teamsByKey["frc7332"] = Team(
             key: "frc7332",
@@ -28,6 +35,13 @@ struct TeamInfoViewControllerTests {
             nickname: "",
             name: ""
         )
+        return api
+    }
+
+    private static func districtAPI(
+        eventPoints: [DistrictRanking.EventPointsPayloadPayload] = [playedEvent]
+    ) -> MockTBAAPI {
+        let api = makeAPI()
         api.districtsByTeamKey["frc7332"] = [
             District(
                 abbreviation: "fim",
@@ -49,14 +63,34 @@ struct TeamInfoViewControllerTests {
         return api
     }
 
-    private static func loadedRows(
-        year: Int,
-        eventPoints: [DistrictRanking.EventPointsPayloadPayload] = [playedEvent]
-    ) async -> [String] {
+    private static func regionalAPI(
+        eventPoints: [RegionalRanking.EventPointsPayloadPayload] = [playedRegional]
+    ) -> MockTBAAPI {
+        let api = makeAPI()
+        api.districtsByTeamKey["frc7332"] = []
+        api.regionalRankingsByYear[2025] = [
+            RegionalRanking(
+                teamKey: "frc7332",
+                rank: 3,
+                pointTotal: eventPoints.reduce(0) { $0 + $1.total },
+                eventPoints: eventPoints
+            )
+        ]
+        api.regionalAdvancementByYear[2025] = [
+            "frc7332": RegionalAdvancement(
+                cmp: true,
+                cmpStatus: .poolQualified,
+                qualifyingPoolWeek: 2
+            )
+        ]
+        return api
+    }
+
+    private static func loadedRows(year: Int, api: MockTBAAPI) async -> [String] {
         let controller = TeamInfoViewController(
             teamKey: "frc7332",
             year: year,
-            dependencies: .mock(api: makeAPI(eventPoints: eventPoints))
+            dependencies: .mock(api: api)
         )
         controller.loadViewIfNeeded()
         controller.refresh()
@@ -79,16 +113,28 @@ struct TeamInfoViewControllerTests {
 
     @Test func showsTheDistrictRankingForTheSelectedYear() async {
         #expect(
-            await Self.loadedRows(year: 2025) == ["FIRST in Michigan District: Rank 12 · 85 Points"]
+            await Self.loadedRows(year: 2025, api: Self.districtAPI())
+                == ["FIRST in Michigan District: Rank 12 · 85 Points"]
         )
     }
 
     @Test func noDistrictRowBeforeTheTeamHasPlayed() async {
-        #expect(await Self.loadedRows(year: 2025, eventPoints: []).isEmpty)
+        #expect(await Self.loadedRows(year: 2025, api: Self.districtAPI(eventPoints: [])).isEmpty)
     }
 
     @Test func noDistrictRowForAYearOutsideADistrict() async {
-        #expect(await Self.loadedRows(year: 2024).isEmpty)
+        #expect(await Self.loadedRows(year: 2024, api: Self.districtAPI()).isEmpty)
+    }
+
+    @Test func showsTheRegionalPoolRankAndChampionshipStatus() async {
+        #expect(
+            await Self.loadedRows(year: 2025, api: Self.regionalAPI())
+                == ["Regional Pool: Rank 3 · 72 Points", "Championship: Week 2 Pool"]
+        )
+    }
+
+    @Test func noRegionalPoolRowsBeforeTheTeamHasPlayed() async {
+        #expect(await Self.loadedRows(year: 2025, api: Self.regionalAPI(eventPoints: [])).isEmpty)
     }
 
 }
