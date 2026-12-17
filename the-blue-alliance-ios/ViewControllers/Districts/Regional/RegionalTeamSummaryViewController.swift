@@ -1,7 +1,10 @@
 import Foundation
 import TBAAPI
-import TBAUtils
 import UIKit
+
+protocol RegionalTeamSummaryViewControllerDelegate: AnyObject {
+    func eventPointsSelected(eventKey: EventKey)
+}
 
 nonisolated private enum SummaryRow: Hashable {
     case rank(Int)
@@ -9,6 +12,7 @@ nonisolated private enum SummaryRow: Hashable {
     case eventPoints(RegionalRanking.EventPointsPayloadPayload)
     case singleEventBonus(Int)
     case rookieBonus(Int)
+    case adjustments(Int)
     case totalPoints(Int)
 }
 
@@ -21,6 +25,8 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
     private var eventsByKey: [EventKey: Event] = [:]
     private lazy var dataSource: TableViewDataSource<String, SummaryRow> = makeDataSource()
 
+    weak var delegate: (any RegionalTeamSummaryViewControllerDelegate)?
+
     // MARK: Init
 
     init(teamKey: TeamKey, year: Int, dependencies: Dependencies) {
@@ -28,13 +34,6 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
         self.year = year
 
         super.init(dependencies: dependencies)
-
-        navigationItem.title = "Team \(teamKey.trimPrefix)"
-        navigationItem.subtitle = "@ \(year) Regional Pool"
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage.teamIcon,
-            primaryAction: UIAction { [weak self] _ in self?.pushTeam() }
-        )
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -48,12 +47,6 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(ReverseSubtitleTableViewCell.self)
         tableView.dataSource = dataSource
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        dependencies.reporter.log("Team@Regional Pool: Year \(year) | Team \(teamKey)")
     }
 
     // MARK: - Table view data source
@@ -84,6 +77,9 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
             case .rookieBonus(let points):
                 cell.titleLabel.text = "Rookie Bonus"
                 cell.subtitleLabel.text = "\(points) Points"
+            case .adjustments(let points):
+                cell.titleLabel.text = "Adjustments"
+                cell.subtitleLabel.text = "\(points) Points"
             case .totalPoints(let total):
                 cell.titleLabel.text = "Total Points"
                 cell.subtitleLabel.text = "\(total) Points"
@@ -108,6 +104,9 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
             if ranking.rookieBonus > 0 {
                 rows.append(.rookieBonus(ranking.rookieBonus))
             }
+            if ranking.adjustments != 0 {
+                rows.append(.adjustments(ranking.adjustments))
+            }
             rows.append(.totalPoints(ranking.pointTotal))
         }
 
@@ -120,22 +119,8 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         if case .eventPoints(let points) = dataSource.itemIdentifier(for: indexPath) {
-            let teamAtEventViewController = TeamAtEventViewController(
-                teamKey: teamKey,
-                eventKey: points.eventKey,
-                dependencies: dependencies
-            )
-            navigationController?.pushViewController(teamAtEventViewController, animated: true)
+            delegate?.eventPointsSelected(eventKey: points.eventKey)
         }
-    }
-
-    private func pushTeam() {
-        let teamViewController = TeamViewController(
-            teamKey: teamKey,
-            year: year,
-            dependencies: dependencies
-        )
-        navigationController?.pushViewController(teamViewController, animated: true)
     }
 
     // MARK: - Refreshable

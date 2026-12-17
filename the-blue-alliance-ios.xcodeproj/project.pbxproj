@@ -144,6 +144,7 @@
 		92BB7A012F0100000000BBBB /* Regional/RegionalAdvancementViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A012F0100000000AAAA /* Regional/RegionalAdvancementViewController.swift */; };
 		92BB7A022F0100000000BBBB /* Regional/RegionalRankingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A022F0100000000AAAA /* Regional/RegionalRankingsViewController.swift */; };
 		92BB7A032F0100000000BBBB /* Regional/RegionalTeamSummaryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A032F0100000000AAAA /* Regional/RegionalTeamSummaryViewController.swift */; };
+		92BB7A052F0100000000BBBB /* Regional/TeamAtRegionalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A052F0100000000AAAA /* Regional/TeamAtRegionalViewController.swift */; };
 		92A321C7214EF83800FDADFB /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A321C6214EF83800FDADFB /* SettingsViewController.swift */; };
 		92A5E5D321A22D550025CC85 /* UIApplication+URLOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A5E5C821A22D550025CC85 /* UIApplication+URLOpener.swift */; };
 		92A5E5D421A22D550025CC85 /* Bundle+Version.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A5E5C921A22D550025CC85 /* Bundle+Version.swift */; };
@@ -156,6 +157,7 @@
 		92AA7A0B2F010000000BAAAA /* Services/StatusServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */; };
 		92CC7A012F0100000000BBBB /* ViewControllers/Teams/TeamInfoViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */; };
 		92BB7A042F0100000000BBBB /* ViewControllers/Districts/DistrictsViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A042F0100000000AAAA /* ViewControllers/Districts/DistrictsViewControllerTests.swift */; };
+		92BB7A062F0100000000BBBB /* ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BB7A062F0100000000AAAA /* ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift */; };
 		92AA7A0D2F010000000DAAAA /* Services/PushServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */; };
 		5EC0D41A2C26121600000004 /* Services/PushNotificationRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */; };
 		92AABBCC000000000000DD01 /* CachePolicyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AABBCC000000000000DD02 /* CachePolicyStore.swift */; };
@@ -381,6 +383,7 @@
 		92BB7A012F0100000000AAAA /* Regional/RegionalAdvancementViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regional/RegionalAdvancementViewController.swift; sourceTree = "<group>"; };
 		92BB7A022F0100000000AAAA /* Regional/RegionalRankingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regional/RegionalRankingsViewController.swift; sourceTree = "<group>"; };
 		92BB7A032F0100000000AAAA /* Regional/RegionalTeamSummaryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regional/RegionalTeamSummaryViewController.swift; sourceTree = "<group>"; };
+		92BB7A052F0100000000AAAA /* Regional/TeamAtRegionalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regional/TeamAtRegionalViewController.swift; sourceTree = "<group>"; };
 		92A321C6214EF83800FDADFB /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		92A5E5C821A22D550025CC85 /* UIApplication+URLOpener.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIApplication+URLOpener.swift"; sourceTree = "<group>"; };
 		92A5E5C921A22D550025CC85 /* Bundle+Version.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Bundle+Version.swift"; sourceTree = "<group>"; };
@@ -392,6 +395,7 @@
 		92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/StatusServiceTests.swift; sourceTree = "<group>"; };
 		92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Teams/TeamInfoViewControllerTests.swift; sourceTree = "<group>"; };
 		92BB7A042F0100000000AAAA /* ViewControllers/Districts/DistrictsViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Districts/DistrictsViewControllerTests.swift; sourceTree = "<group>"; };
+		92BB7A062F0100000000AAAA /* ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift; sourceTree = "<group>"; };
 		92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/PushServiceTests.swift; sourceTree = "<group>"; };
 		5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/PushNotificationRouterTests.swift; sourceTree = "<group>"; };
 		92AABBCC000000000000DD02 /* CachePolicyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachePolicyStore.swift; sourceTree = "<group>"; };
@@ -727,6 +731,7 @@
 				92BB7A012F0100000000AAAA /* Regional/RegionalAdvancementViewController.swift */,
 				92BB7A022F0100000000AAAA /* Regional/RegionalRankingsViewController.swift */,
 				92BB7A032F0100000000AAAA /* Regional/RegionalTeamSummaryViewController.swift */,
+				92BB7A052F0100000000AAAA /* Regional/TeamAtRegionalViewController.swift */,
 				92FF110F21A61B37003BC5C4 /* District */,
 			);
 			path = Districts;
@@ -1102,6 +1107,7 @@
 				92AA7A0A2F010000000AAAAA /* Services/StatusServiceTests.swift */,
 				92CC7A012F0100000000AAAA /* ViewControllers/Teams/TeamInfoViewControllerTests.swift */,
 				92BB7A042F0100000000AAAA /* ViewControllers/Districts/DistrictsViewControllerTests.swift */,
+				92BB7A062F0100000000AAAA /* ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift */,
 				92AA7A0C2F010000000CAAAA /* Services/PushServiceTests.swift */,
 				5EC0D41A2C26121600000003 /* Services/PushNotificationRouterTests.swift */,
 				5EC0D41A2C26060100000001 /* ViewModels/Event/EventSectionTests.swift */,
@@ -1354,6 +1360,7 @@
 				92AA7A0B2F010000000BAAAA /* Services/StatusServiceTests.swift in Sources */,
 				92CC7A012F0100000000BBBB /* ViewControllers/Teams/TeamInfoViewControllerTests.swift in Sources */,
 				92BB7A042F0100000000BBBB /* ViewControllers/Districts/DistrictsViewControllerTests.swift in Sources */,
+				92BB7A062F0100000000BBBB /* ViewControllers/Districts/TeamAtRegionalViewControllerTests.swift in Sources */,
 				92AA7A0D2F010000000DAAAA /* Services/PushServiceTests.swift in Sources */,
 				5EC0D41A2C26121600000004 /* Services/PushNotificationRouterTests.swift in Sources */,
 				5EC0D41A2C26060100000002 /* ViewModels/Event/EventSectionTests.swift in Sources */,
@@ -1537,6 +1544,7 @@
 				92BB7A012F0100000000BBBB /* Regional/RegionalAdvancementViewController.swift in Sources */,
 				92BB7A022F0100000000BBBB /* Regional/RegionalRankingsViewController.swift in Sources */,
 				92BB7A032F0100000000BBBB /* Regional/RegionalTeamSummaryViewController.swift in Sources */,
+				92BB7A052F0100000000BBBB /* Regional/TeamAtRegionalViewController.swift in Sources */,
 				92FF10ED21A61A1B003BC5C4 /* TeamAtEventViewController.swift in Sources */,
 				1479694A215EBE460075AF4E /* EventAllianceCellViewModel.swift in Sources */,
 				9223AC851EE7214A00F54F93 /* MediaCollectionViewCell.swift in Sources */,
