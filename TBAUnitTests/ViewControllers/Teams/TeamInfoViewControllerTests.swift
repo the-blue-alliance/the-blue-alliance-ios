@@ -72,8 +72,11 @@ struct TeamInfoViewControllerTests {
             RegionalRanking(
                 teamKey: "frc7332",
                 rank: 3,
+                rookieBonus: 0,
+                singleEventBonus: 0,
                 pointTotal: eventPoints.reduce(0) { $0 + $1.total },
-                eventPoints: eventPoints
+                eventPoints: eventPoints,
+                adjustments: 0
             )
         ]
         api.regionalAdvancementByYear[2025] = [

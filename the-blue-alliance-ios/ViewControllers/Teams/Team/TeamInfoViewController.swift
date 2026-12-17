@@ -315,7 +315,7 @@ class TeamInfoViewController: TBATableViewController, Refreshable {
         let advancement = await advancementHandle.value
         guard self.year == year,
             let ranking = rankings?.first(where: { $0.teamKey == state.key }),
-            ranking.eventPoints?.isEmpty == false
+            !ranking.eventPoints.isEmpty
         else { return }
         regionalStanding = (ranking, advancement?[state.key])
     }

@@ -101,12 +101,12 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
             if let status = advancement?.statusText {
                 rows.append(.championship(status))
             }
-            rows += (ranking.eventPoints ?? []).map { .eventPoints($0) }
-            if let bonus = ranking.singleEventBonus, bonus > 0 {
-                rows.append(.singleEventBonus(bonus))
+            rows += ranking.eventPoints.map { .eventPoints($0) }
+            if ranking.singleEventBonus > 0 {
+                rows.append(.singleEventBonus(ranking.singleEventBonus))
             }
-            if let bonus = ranking.rookieBonus, bonus > 0 {
-                rows.append(.rookieBonus(bonus))
+            if ranking.rookieBonus > 0 {
+                rows.append(.rookieBonus(ranking.rookieBonus))
             }
             rows.append(.totalPoints(ranking.pointTotal))
         }
