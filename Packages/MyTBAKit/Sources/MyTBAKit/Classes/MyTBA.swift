@@ -39,11 +39,14 @@ open class MyTBA {
         idTokenProvider: IDTokenProvider,
         urlSession: MyTBAURLSession? = nil
     ) {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = nil
+
         self.uuid = uuid
         self.deviceName = deviceName
         self.fidProvider = fidProvider
         self.idTokenProvider = idTokenProvider
-        self.urlSession = urlSession ?? URLSession(configuration: .default)
+        self.urlSession = urlSession ?? URLSession(configuration: configuration)
     }
 
     internal func fid() async throws -> String {

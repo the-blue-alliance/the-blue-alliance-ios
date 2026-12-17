@@ -23,7 +23,7 @@ struct MyTBATests {
 
     let myTBA = MockMyTBA()
 
-    @Test func initStoresIdentity() {
+    @Test func init_storesIdentityAndTurnsOffCaching() throws {
         let subject = MyTBA(
             uuid: "abcd123",
             deviceName: "My Device",
@@ -32,6 +32,9 @@ struct MyTBATests {
         )
         #expect(subject.uuid == "abcd123")
         #expect(subject.deviceName == "My Device")
+
+        let session = try #require(subject.urlSession as? URLSession)
+        #expect(session.configuration.urlCache == nil)
     }
 
     @Test func noBearerWhenSignedOut() async throws {
