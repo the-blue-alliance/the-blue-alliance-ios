@@ -13,8 +13,7 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
     weak var delegate: (any EventAwardsViewControllerDelegate)?
 
-    private var state: EventState
-    private var eventKey: EventKey { state.key }
+    private let eventKey: EventKey
     private let teamKey: String?
 
     private lazy var dataSource: TableViewDataSource<String, Award> = makeDataSource()
@@ -23,20 +22,11 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Init
 
-    convenience init(eventKey: EventKey, teamKey: String? = nil, dependencies: Dependencies) {
-        self.init(state: .key(eventKey), teamKey: teamKey, dependencies: dependencies)
-    }
-
-    convenience init(event: Event, dependencies: Dependencies) {
-        self.init(state: .event(event), teamKey: nil, dependencies: dependencies)
-    }
-
-    private init(state: EventState, teamKey: String?, dependencies: Dependencies) {
-        self.state = state
+    init(eventKey: EventKey, teamKey: String? = nil, dependencies: Dependencies) {
+        self.eventKey = eventKey
         self.teamKey = teamKey
-        super.init(dependencies: dependencies)
 
-        updateTitles()
+        super.init(dependencies: dependencies)
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -50,32 +40,6 @@ class EventAwardsViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(AwardTableViewCell.self)
         tableView.dataSource = dataSource
-
-        if teamKey == nil, state.event == nil {
-            loadEvent()
-        }
-    }
-
-    private func updateTitles() {
-        navigationItem.title = "Awards"
-        navigationItem.subtitle = state.event.map { "@ \($0.friendlyNameWithYear)" }
-    }
-
-    private func loadEvent() {
-        Task {
-            if let event = try? await api.event(key: eventKey) {
-                state = .event(event)
-                updateTitles()
-            }
-        }
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        if teamKey == nil {
-            dependencies.reporter.log("Event Awards: \(eventKey)")
-        }
     }
 
     // MARK: Table View Data Source

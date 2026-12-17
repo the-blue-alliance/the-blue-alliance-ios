@@ -7,18 +7,22 @@ one of the notification types we currently support.
 
 ## Sending a payload to the Simulator
 
-Either drag-and-drop the `.apns` file onto a running iOS Simulator window,
-or push from the command line:
+Run the app on a simulator, then push from the command line:
 
 ```sh
-xcrun simctl push booted com.the-blue-alliance.tba \
-  scripts/notifications/match_score_team_scoped.apns
+xcrun simctl push booted scripts/notifications/match_score_team_scoped.apns
 ```
 
 `booted` targets whichever simulator is currently running; replace with a
 specific UDID from `xcrun simctl list devices` if you need to disambiguate.
-The bundle identifier is fixed (`com.the-blue-alliance.tba`) and is also
-embedded in each file's `Simulator Target Bundle` key.
+Each file names the app in its `Simulator Target Bundle` key, so there's no
+need to pass a bundle identifier.
+
+Dragging an `.apns` file onto the simulator no longer sends it. Xcode 27
+replaced the Simulator app with Device Hub, which doesn't support that.
+
+If no banner appears, check that the app has notification permission. It asks
+when you sign in to myTBA.
 
 ## Notification types covered
 
@@ -27,6 +31,8 @@ embedded in each file's `Simulator Target Bundle` key.
 | `upcoming_match` | `upcoming_match_event_scoped.apns`, `upcoming_match_team_scoped.apns` | Modal `MatchViewController` |
 | `match_score` | `match_score_event_scoped.apns`, `match_score_team_scoped.apns` | Modal `MatchViewController` |
 | `match_video` | `match_video_event_scoped.apns`, `match_video_team_scoped.apns` | Modal `MatchViewController` |
+| `alliance_selection` | `alliance_selection_event_scoped.apns`, `alliance_selection_team_scoped.apns` | Modal `EventAlliancesViewController`, or the Summary tab of `TeamAtEventViewController` with a `team_key` |
+| `awards_posted` | `awards_posted_event_scoped.apns`, `awards_posted_team_scoped.apns` | Modal `EventAwardsViewController`, or the Awards tab of `TeamAtEventViewController` with a `team_key` |
 | `update_favorites` | `update_favorites.apns` | Silent — refreshes local favorites store |
 | `update_subscriptions` | `update_subscriptions.apns` | Silent — refreshes local subscriptions store |
 
@@ -34,8 +40,8 @@ The visible types each ship in two flavors. `*_team_scoped.apns` includes
 `team_key: "frc2337"`, mirroring a push that fired because the user
 subscribed to a **team**. `*_event_scoped.apns` omits `team_key`, mirroring
 a push that fired because the user subscribed to an **event** or to the
-match itself. Both route the same way today, but `team_key` is forwarded
-into `MatchViewController` so it can highlight that team's alliance.
+match itself. Both flavors of the match types open the match, and `team_key` is
+forwarded into `MatchViewController` so it can highlight that team's alliance.
 
 The match payloads use real `frc2337` matches from the 2025 FIRST in
 Michigan State Championship – Aptiv Division (`2025micmp4`):
@@ -46,14 +52,15 @@ Michigan State Championship – Aptiv Division (`2025micmp4`):
 
 ## Behavior to expect
 
-Visible payloads (`upcoming_match`, `match_score`, `match_video`):
+Visible payloads (everything except `update_favorites` and
+`update_subscriptions`):
 
 - App in **foreground**: a banner is presented, and `PushService`'s
   `willPresent` delegate runs.
 - App in **background**: a banner appears in Notification Center.
 - **Tapping** the banner from any state calls `PushService`'s `didReceive`
-  delegate, which hands off to `PushNotificationRouter` and presents
-  `MatchViewController` modally with a Done button.
+  delegate, which hands off to `PushNotificationRouter` and presents the
+  screen from the table above modally with a Done button.
 
 Silent payloads (`update_favorites`, `update_subscriptions`):
 
@@ -68,8 +75,8 @@ The iOS Simulator does **not** deliver `content-available`-only pushes —
 it treats them as visible notifications with no display content and
 discards them before they reach `application(_:didReceiveRemoteNotification:)`.
 This applies to both `xcrun simctl push` and real FCM pushes routed to a
-simulator. Dragging `update_favorites.apns` onto the Simulator will
-appear to do nothing; that's expected.
+simulator. Pushing `update_favorites.apns` to a simulator will appear to do
+nothing; that's expected.
 
 To exercise the silent path end-to-end:
 

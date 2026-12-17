@@ -172,6 +172,16 @@ class ContainerViewController: UIViewController, Alertable, DependenciesProvidin
 
     func switchedToIndex(_ index: Int) {}
 
+    func showTab(_ viewController: any ContainableViewController) {
+        guard let index = viewControllers.firstIndex(where: { $0 === viewController }) else {
+            return
+        }
+        segmentedControl.selectedSegmentIndex = index
+        if isViewLoaded {
+            updateSegmentedControlViews()
+        }
+    }
+
     func currentViewController() -> (any ContainableViewController)? {
         if viewControllers.count == 1, let viewController = viewControllers.first {
             return viewController

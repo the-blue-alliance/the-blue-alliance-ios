@@ -1,0 +1,13 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "MICMP4 Alliances Updated",
+      "body": "FIM State Championship - Aptiv Division alliances have been updated. Team 2337 is on Alliance 1 with Team 2075 and Team 858."
+    },
+    "sound": "default"
+  },
+  "notification_type": "alliance_selection",
+  "event_key": "2025micmp4",
+  "team_key": "frc2337"
+}

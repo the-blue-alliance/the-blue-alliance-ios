@@ -1,0 +1,12 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "MICMP4 Alliances Updated",
+      "body": "FIM State Championship - Aptiv Division alliances have been updated."
+    },
+    "sound": "default"
+  },
+  "notification_type": "alliance_selection",
+  "event_key": "2025micmp4"
+}

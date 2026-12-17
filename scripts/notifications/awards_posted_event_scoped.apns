@@ -1,0 +1,12 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "MICMP4 Awards",
+      "body": "2025 FIM State Championship - Aptiv Division awards have been posted."
+    },
+    "sound": "default"
+  },
+  "notification_type": "awards_posted",
+  "event_key": "2025micmp4"
+}

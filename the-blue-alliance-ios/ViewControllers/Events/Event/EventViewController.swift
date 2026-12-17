@@ -158,22 +158,26 @@ extension EventViewController: EventInfoViewControllerDelegate {
 
     func showAlliances() {
         guard let event = state.event else { return }
-        let eventAlliancesViewController = EventAlliancesViewController(
+        let eventAlliancesContainerViewController = EventAlliancesContainerViewController(
             event: event,
             dependencies: dependencies
         )
-        eventAlliancesViewController.delegate = self
-        self.navigationController?.pushViewController(eventAlliancesViewController, animated: true)
+        self.navigationController?.pushViewController(
+            eventAlliancesContainerViewController,
+            animated: true
+        )
     }
 
     func showAwards() {
         guard let event = state.event else { return }
-        let eventAwardsViewController = EventAwardsViewController(
+        let eventAwardsContainerViewController = EventAwardsContainerViewController(
             event: event,
             dependencies: dependencies
         )
-        eventAwardsViewController.delegate = self
-        self.navigationController?.pushViewController(eventAwardsViewController, animated: true)
+        self.navigationController?.pushViewController(
+            eventAwardsContainerViewController,
+            animated: true
+        )
     }
 
     func showDistrictPoints() {
@@ -245,9 +249,7 @@ extension EventViewController: EventRankingsViewControllerDelegate {
 
 }
 
-extension EventViewController: EventAlliancesViewControllerDelegate,
-    EventAwardsViewControllerDelegate, EventDistrictPointsViewControllerDelegate
-{
+extension EventViewController: EventDistrictPointsViewControllerDelegate {
 
     func teamSelected(teamKey: String) {
         pushTeamAtEvent(teamKey: teamKey)

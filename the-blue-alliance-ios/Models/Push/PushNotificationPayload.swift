@@ -9,6 +9,7 @@ import Foundation
 //   src/backend/common/models/notifications/
 enum PushNotificationPayload: Codable, Equatable {
     case match(kind: MatchKind, matchKey: String, eventKey: String, teamKey: String?)
+    case event(kind: EventKind, eventKey: String, teamKey: String?)
     case silentRefresh(SilentKind)
     case unhandled(typeKey: String)
 
@@ -16,6 +17,11 @@ enum PushNotificationPayload: Codable, Equatable {
         case upcoming = "upcoming_match"
         case score = "match_score"
         case video = "match_video"
+    }
+
+    enum EventKind: String, Codable {
+        case allianceSelection = "alliance_selection"
+        case awards = "awards_posted"
     }
 
     enum SilentKind: String, Codable {
@@ -35,6 +41,14 @@ enum PushNotificationPayload: Codable, Equatable {
             }
             let teamKey = userInfo["team_key"] as? String
             return .match(kind: matchKind, matchKey: matchKey, eventKey: eventKey, teamKey: teamKey)
+        }
+
+        if let eventKind = EventKind(rawValue: typeKey) {
+            guard let eventKey = userInfo["event_key"] as? String else {
+                return .unhandled(typeKey: typeKey)
+            }
+            let teamKey = userInfo["team_key"] as? String
+            return .event(kind: eventKind, eventKey: eventKey, teamKey: teamKey)
         }
 
         if let silent = SilentKind(rawValue: typeKey) {
