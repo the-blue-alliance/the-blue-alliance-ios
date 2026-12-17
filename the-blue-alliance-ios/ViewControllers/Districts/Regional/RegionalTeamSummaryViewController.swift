@@ -140,7 +140,9 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
 
     // MARK: - Refreshable
 
-    var isDataSourceEmpty: Bool { ranking == nil }
+    var isDataSourceEmpty: Bool {
+        ranking == nil
+    }
 
     func refresh() {
         runRefresh { [weak self] in
@@ -169,5 +171,7 @@ class RegionalTeamSummaryViewController: TBATableViewController, Refreshable {
         }
     }
 
-    var noDataText: String? { "No regional pool points for team" }
+    var noDataText: String? {
+        "No regional pool points for team"
+    }
 }

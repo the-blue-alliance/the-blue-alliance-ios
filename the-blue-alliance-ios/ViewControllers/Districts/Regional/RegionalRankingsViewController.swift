@@ -94,7 +94,9 @@ class RegionalRankingsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Refreshable
 
-    var isDataSourceEmpty: Bool { allRankings.isEmpty }
+    var isDataSourceEmpty: Bool {
+        allRankings.isEmpty
+    }
 
     func refresh() {
         runRefresh { [weak self] in
@@ -122,5 +124,7 @@ class RegionalRankingsViewController: TBATableViewController, Refreshable {
         }
     }
 
-    var noDataText: String? { "No regional rankings for year" }
+    var noDataText: String? {
+        "No regional rankings for year"
+    }
 }

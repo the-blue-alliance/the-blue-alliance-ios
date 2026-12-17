@@ -100,7 +100,9 @@ class DistrictsViewController: TBATableViewController, Refreshable {
 
     // MARK: - Refreshable
 
-    var isDataSourceEmpty: Bool { items.isEmpty }
+    var isDataSourceEmpty: Bool {
+        items.isEmpty
+    }
 
     func refresh() {
         runRefresh { [weak self] in
