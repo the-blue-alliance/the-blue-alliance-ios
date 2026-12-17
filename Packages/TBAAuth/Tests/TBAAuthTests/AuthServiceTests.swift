@@ -102,7 +102,8 @@ struct AuthServiceTests {
 
         #expect(
             callLog.entries == [
-                "google.revocationCode", "apple.revocationCode", "firebase.revokeToken(code)",
+                "google.com.revocationCode", "apple.com.revocationCode",
+                "firebase.revokeToken(code)",
             ]
         )
     }
@@ -113,7 +114,7 @@ struct AuthServiceTests {
 
         try await service.revokeProviderAccess(presenting: UIViewController())
 
-        #expect(callLog.entries == ["google.revocationCode"])
+        #expect(callLog.entries == ["google.com.revocationCode"])
     }
 
     @Test func revoke_canceled_propagates() async {
