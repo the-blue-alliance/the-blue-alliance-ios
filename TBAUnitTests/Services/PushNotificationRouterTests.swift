@@ -79,6 +79,16 @@ struct PushNotificationRouterTests {
         #expect(teamAtEvent.currentViewController() === teamAtEvent.awardsViewController)
     }
 
+    @Test(arguments: ["schedule_updated", "starting_comp_level"])
+    func scheduleNotificationsOpenTheEventsMatchesTab(type: String) throws {
+        let navigation = try Self.tap([
+            "notification_type": type,
+            "event_key": "2025micmp4",
+        ])
+        let event = try #require(navigation.topViewController as? EventViewController)
+        #expect(event.currentViewController() === event.matchesViewController)
+    }
+
     @Test func anEventNotificationWithoutItsEventIsUnhandled() {
         let payload = PushNotificationPayload.parse(["notification_type": "awards_posted"])
         #expect(payload == .unhandled(typeKey: "awards_posted"))

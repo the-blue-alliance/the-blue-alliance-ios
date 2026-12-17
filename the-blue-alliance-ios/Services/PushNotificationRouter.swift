@@ -63,6 +63,10 @@ final class PushNotificationRouter: PushNotificationRouting {
                 eventKey: eventKey,
                 dependencies: dependencies
             )
+        case .scheduleUpdated, .levelStarting:
+            let eventVC = EventViewController(eventKey: eventKey, dependencies: dependencies)
+            eventVC.showTab(eventVC.matchesViewController)
+            return eventVC
         }
     }
 
@@ -81,6 +85,8 @@ final class PushNotificationRouter: PushNotificationRouting {
             teamAtEventVC.showTab(teamAtEventVC.summaryViewController)
         case .awards:
             teamAtEventVC.showTab(teamAtEventVC.awardsViewController)
+        case .scheduleUpdated, .levelStarting:
+            teamAtEventVC.showTab(teamAtEventVC.matchesViewController)
         }
         return teamAtEventVC
     }

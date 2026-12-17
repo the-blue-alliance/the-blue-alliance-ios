@@ -1,0 +1,13 @@
+{
+  "Simulator Target Bundle": "com.the-blue-alliance.tba",
+  "aps": {
+    "alert": {
+      "title": "MICMP4 Qualification Matches Starting",
+      "body": "Qualification matches at the FIM State Championship - Aptiv Division are scheduled for 9:00 EDT."
+    },
+    "sound": "default"
+  },
+  "notification_type": "starting_comp_level",
+  "comp_level": "qm",
+  "event_key": "2025micmp4"
+}
