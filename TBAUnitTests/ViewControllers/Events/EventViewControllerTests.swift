@@ -97,6 +97,22 @@ struct EventViewControllerTests {
         }
     }
 
+    @Test func aTeamInDistrictPointsOpensItsTeamAtEvent() throws {
+        let container = EventDistrictPointsContainerViewController(
+            event: Self.event(),
+            dependencies: .mock()
+        )
+        let navigationController = UINavigationController(rootViewController: container)
+
+        container.districtPointsViewController.delegate?.teamSelected(teamKey: "frc2337")
+
+        let teamAtEvent = try #require(
+            navigationController.topViewController as? TeamAtEventViewController
+        )
+        #expect(teamAtEvent.teamKey == "frc2337")
+        #expect(teamAtEvent.eventKey == "2026casj")
+    }
+
     @Test func eventScreensArePushedWithTheirTitleAndTheEvent() {
         let event = Self.event()
         let screens: [(show: (EventViewController) -> Void, title: String)] = [

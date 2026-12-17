@@ -204,6 +204,7 @@
 		92FF10FA21A61AC2003BC5C4 /* MatchBreakdownViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FF10F621A61AC2003BC5C4 /* MatchBreakdownViewController.swift */; };
 		92FF110621A61AF6003BC5C4 /* EventViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FF10FC21A61AF6003BC5C4 /* EventViewController.swift */; };
 		92FF110721A61AF6003BC5C4 /* EventRankingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FF10FD21A61AF6003BC5C4 /* EventRankingsViewController.swift */; };
+		5E7E5A6C6A86BC629E008756 /* EventDistrictPointsContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8369EEB20AB24E253EDF83F /* EventDistrictPointsContainerViewController.swift */; };
 		92FF110821A61AF6003BC5C4 /* EventDistrictPointsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FF10FE21A61AF6003BC5C4 /* EventDistrictPointsViewController.swift */; };
 		1BA3670B58596555FA259D22 /* EventAlliancesContainerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBDC02E9ED897BFD127AFF6 /* EventAlliancesContainerViewController.swift */; };
 		92FF110921A61AF6003BC5C4 /* EventAlliancesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FF10FF21A61AF6003BC5C4 /* EventAlliancesViewController.swift */; };
@@ -432,6 +433,7 @@
 		92FF10F621A61AC2003BC5C4 /* MatchBreakdownViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MatchBreakdownViewController.swift; sourceTree = "<group>"; };
 		92FF10FC21A61AF6003BC5C4 /* EventViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventViewController.swift; sourceTree = "<group>"; };
 		92FF10FD21A61AF6003BC5C4 /* EventRankingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventRankingsViewController.swift; sourceTree = "<group>"; };
+		D8369EEB20AB24E253EDF83F /* EventDistrictPointsContainerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventDistrictPointsContainerViewController.swift; sourceTree = "<group>"; };
 		92FF10FE21A61AF6003BC5C4 /* EventDistrictPointsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventDistrictPointsViewController.swift; sourceTree = "<group>"; };
 		CFBDC02E9ED897BFD127AFF6 /* EventAlliancesContainerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventAlliancesContainerViewController.swift; sourceTree = "<group>"; };
 		92FF10FF21A61AF6003BC5C4 /* EventAlliancesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventAlliancesViewController.swift; sourceTree = "<group>"; };
@@ -978,6 +980,7 @@
 				F1A2B3C4D5E6F7081A2B3C4E /* EventPitMapViewController.swift */,
 				9275957421B7519C00560D81 /* EventTeamsViewController.swift */,
 				92FF10FD21A61AF6003BC5C4 /* EventRankingsViewController.swift */,
+				D8369EEB20AB24E253EDF83F /* EventDistrictPointsContainerViewController.swift */,
 				92FF10FE21A61AF6003BC5C4 /* EventDistrictPointsViewController.swift */,
 				CFBDC02E9ED897BFD127AFF6 /* EventAlliancesContainerViewController.swift */,
 				92FF10FF21A61AF6003BC5C4 /* EventAlliancesViewController.swift */,
@@ -1415,6 +1418,7 @@
 				924602AB1ECE8B1D0030EDBF /* AwardTableViewCell.swift in Sources */,
 				921F609923CD4DFD00FE633B /* MatchBreakdownView.swift in Sources */,
 				92D855D71EC695C400572F27 /* TeamTableViewCell.swift in Sources */,
+				5E7E5A6C6A86BC629E008756 /* EventDistrictPointsContainerViewController.swift in Sources */,
 				92FF110821A61AF6003BC5C4 /* EventDistrictPointsViewController.swift in Sources */,
 				92FF10EB21A61A1B003BC5C4 /* TeamViewController.swift in Sources */,
 				92C8CE4821ADAA5100683558 /* MyTBAContainerViewController.swift in Sources */,
