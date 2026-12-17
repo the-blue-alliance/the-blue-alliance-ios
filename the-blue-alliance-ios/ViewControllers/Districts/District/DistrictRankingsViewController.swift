@@ -44,7 +44,6 @@ class DistrictRankingsViewController: TBATableViewController, Refreshable {
 
         tableView.registerReusableCell(RankingTableViewCell.self)
         tableView.dataSource = dataSource
-        tableView.keyboardDismissMode = .onDrag
     }
 
     // MARK: UITableView Delegate
