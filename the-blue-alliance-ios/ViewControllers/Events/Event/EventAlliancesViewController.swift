@@ -5,6 +5,10 @@ import TBAAPI
 import UIKit
 import TBAUtils
 
+protocol EventAlliancesViewControllerDelegate: AnyObject {
+    func teamSelected(teamKey: String)
+}
+
 nonisolated private struct AllianceRow: Hashable {
     let number: Int
     let alliance: EliminationAlliance
@@ -12,26 +16,17 @@ nonisolated private struct AllianceRow: Hashable {
 
 class EventAlliancesViewController: TBATableViewController, Refreshable {
 
-    private var state: EventState
-    private var eventKey: EventKey { state.key }
+    private let eventKey: EventKey
     private var alliances: [EliminationAlliance] = []
     private lazy var dataSource: TableViewDataSource<String, AllianceRow> = makeDataSource()
 
+    weak var delegate: (any EventAlliancesViewControllerDelegate)?
+
     // MARK: - Init
 
-    convenience init(eventKey: EventKey, dependencies: Dependencies) {
-        self.init(state: .key(eventKey), dependencies: dependencies)
-    }
-
-    convenience init(event: Event, dependencies: Dependencies) {
-        self.init(state: .event(event), dependencies: dependencies)
-    }
-
-    private init(state: EventState, dependencies: Dependencies) {
-        self.state = state
+    init(eventKey: EventKey, dependencies: Dependencies) {
+        self.eventKey = eventKey
         super.init(dependencies: dependencies)
-
-        updateTitles()
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -47,39 +42,6 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
         // Override automatic rowHeight - these will be smaller than 44 by default, and we want to open them up
         tableView.rowHeight = 44
         tableView.dataSource = dataSource
-
-        if state.event == nil {
-            loadEvent()
-        }
-    }
-
-    private func updateTitles() {
-        navigationItem.title = "Alliances"
-        navigationItem.subtitle = state.event.map { "@ \($0.friendlyNameWithYear)" }
-    }
-
-    private func loadEvent() {
-        Task {
-            if let event = try? await api.event(key: eventKey) {
-                state = .event(event)
-                updateTitles()
-            }
-        }
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        dependencies.reporter.log("Event Alliances: \(eventKey)")
-    }
-
-    func teamSelected(teamKey: String) {
-        let teamAtEventViewController = TeamAtEventViewController(
-            teamKey: teamKey,
-            eventKey: eventKey,
-            dependencies: dependencies
-        )
-        navigationController?.pushViewController(teamAtEventViewController, animated: true)
     }
 
     // MARK: Table View Data Source
@@ -94,7 +56,7 @@ class EventAlliancesViewController: TBATableViewController, Refreshable {
                 allianceNumber: row.number
             )
             cell.teamKeySelected = { [weak self] (teamKey) in
-                self?.teamSelected(teamKey: teamKey)
+                self?.delegate?.teamSelected(teamKey: teamKey)
             }
             return cell
         }

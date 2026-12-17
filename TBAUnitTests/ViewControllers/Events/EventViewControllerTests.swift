@@ -72,23 +72,28 @@ struct EventViewControllerTests {
         let api = MockTBAAPI()
         api.eventsByKey[event.key] = event
         let dependencies = Dependencies.mock(api: api)
-        let screens: [(controller: UIViewController, title: String)] = [
+        let screens: [(controller: ContainerViewController, title: String)] = [
             (
-                EventAlliancesViewController(eventKey: event.key, dependencies: dependencies),
+                EventAlliancesContainerViewController(
+                    eventKey: event.key,
+                    dependencies: dependencies
+                ),
                 "Alliances"
             ),
-            (EventAwardsViewController(eventKey: event.key, dependencies: dependencies), "Awards"),
+            (
+                EventAwardsContainerViewController(eventKey: event.key, dependencies: dependencies),
+                "Awards"
+            ),
         ]
         for screen in screens {
-            let navigationItem = screen.controller.navigationItem
-            #expect(navigationItem.title == screen.title)
-            #expect(navigationItem.subtitle == nil)
+            #expect(screen.controller.navigationTitle == screen.title)
+            #expect(screen.controller.navigationSubtitle == nil)
 
             screen.controller.loadViewIfNeeded()
-            for _ in 0..<200 where navigationItem.subtitle == nil {
+            for _ in 0..<200 where screen.controller.navigationSubtitle == nil {
                 try? await Task.sleep(for: .milliseconds(10))
             }
-            #expect(navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
+            #expect(screen.controller.navigationSubtitle == "@ \(event.friendlyNameWithYear)")
         }
     }
 
@@ -106,6 +111,8 @@ struct EventViewControllerTests {
 
             let pushed = navigationController.topViewController
             #expect(pushed !== controller)
+            pushed?.loadViewIfNeeded()
+            pushed?.updatePropertiesIfNeeded()
             #expect(pushed?.navigationItem.title == screen.title)
             #expect(pushed?.navigationItem.subtitle == "@ \(event.friendlyNameWithYear)")
         }
