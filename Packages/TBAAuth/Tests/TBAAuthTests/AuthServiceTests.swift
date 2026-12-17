@@ -92,6 +92,54 @@ struct AuthServiceTests {
         #expect(apple.signOutCallCount == 0)
     }
 
+    // MARK: - Revoke
+
+    @Test func revoke_apple_sendsTheCodeToFirebase() async throws {
+        firebase.providerIDs = ["google.com", "apple.com"]
+        apple.stubbedRevocationCode = "code"
+
+        try await service.revokeProviderAccess(presenting: UIViewController())
+
+        #expect(
+            callLog.entries == [
+                "google.com.revocationCode", "apple.com.revocationCode",
+                "firebase.revokeToken(code)",
+            ]
+        )
+    }
+
+    @Test func revoke_skipsProvidersTheAccountDoesNotUse() async throws {
+        firebase.providerIDs = ["google.com"]
+        apple.stubbedRevocationCode = "code"
+
+        try await service.revokeProviderAccess(presenting: UIViewController())
+
+        #expect(callLog.entries == ["google.com.revocationCode"])
+    }
+
+    @Test func revoke_canceled_propagates() async {
+        firebase.providerIDs = ["apple.com"]
+        apple.credentialError = AuthError.canceled
+
+        await #expect(throws: AuthError.canceled) {
+            try await service.revokeProviderAccess(presenting: UIViewController())
+        }
+        #expect(reporter.errors.isEmpty)
+    }
+
+    @Test func revoke_otherFailures_areReportedNotThrown() async throws {
+        firebase.providerIDs = ["apple.com"]
+        apple.credentialError = TestError.boom
+        try await service.revokeProviderAccess(presenting: UIViewController())
+
+        apple.credentialError = nil
+        apple.stubbedRevocationCode = "code"
+        firebase.revokeError = TestError.boom
+        try await service.revokeProviderAccess(presenting: UIViewController())
+
+        #expect(reporter.errors.count == 2)
+    }
+
     // MARK: - Restore
 
     @Test func restore_whenAlreadySignedIn_doesNothing() async {

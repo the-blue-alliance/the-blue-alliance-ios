@@ -80,6 +80,23 @@ public final class AuthService: AuthServiceProtocol {
         }
     }
 
+    public func revokeProviderAccess(presenting viewController: UIViewController) async throws {
+        for provider in providers where firebase.providerIDs.contains(provider.kind.rawValue) {
+            do {
+                guard let code = try await provider.revocationCode(presenting: viewController)
+                else {
+                    continue
+                }
+                try await firebase.revokeToken(withAuthorizationCode: code)
+            } catch AuthError.canceled {
+                throw AuthError.canceled
+            } catch {
+                // Not thrown, since it would keep someone from deleting their account.
+                reporter.record(error)
+            }
+        }
+    }
+
     @discardableResult
     public func restorePreviousSignIn() async -> Bool {
         // Firebase persists its own session; this only revives a provider SDK

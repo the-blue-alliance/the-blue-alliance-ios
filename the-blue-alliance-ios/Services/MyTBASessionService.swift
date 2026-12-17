@@ -193,6 +193,28 @@ final class MyTBASessionService {
         myTBAStores.subscriptions.clear()
     }
 
+    func deleteAccount(presenting viewController: UIViewController) async throws {
+        try await authService.revokeProviderAccess(presenting: viewController)
+
+        await pushService.cancelTBARegistration()
+        do {
+            _ = try await myTBA.deleteAccount()
+        } catch {
+            reporter.record(error)
+            pushService.registerWithTBA()
+            throw error
+        }
+
+        myTBAStores.favorites.clear()
+        myTBAStores.subscriptions.clear()
+        do {
+            try authService.signOut()
+        } catch {
+            // Not thrown, since the account is already gone.
+            reporter.record(error)
+        }
+    }
+
     func restorePreviousSignIn() async {
         guard await authService.restorePreviousSignIn() else {
             return

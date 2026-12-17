@@ -37,6 +37,7 @@ open class MyTBA {
         deviceName: String,
         fidProvider: FIDProvider,
         idTokenProvider: IDTokenProvider,
+        appCheckTokenProvider: AppCheckTokenProvider,
         urlSession: MyTBAURLSession? = nil
     ) {
         let configuration = URLSessionConfiguration.default
@@ -46,6 +47,7 @@ open class MyTBA {
         self.deviceName = deviceName
         self.fidProvider = fidProvider
         self.idTokenProvider = idTokenProvider
+        self.appCheckTokenProvider = appCheckTokenProvider
         self.urlSession = urlSession ?? URLSession(configuration: configuration)
     }
 
@@ -53,11 +55,16 @@ open class MyTBA {
         return try await fidProvider.fid()
     }
 
+    internal func appCheckToken() async throws -> String {
+        return try await appCheckTokenProvider.appCheckToken()
+    }
+
     internal let urlSession: MyTBAURLSession
     internal let uuid: String
     internal let deviceName: String
     private let fidProvider: FIDProvider
     private let idTokenProvider: IDTokenProvider
+    private let appCheckTokenProvider: AppCheckTokenProvider
 
     static var jsonEncoder: JSONEncoder {
         let jsonEncoder = JSONEncoder()
@@ -95,8 +102,15 @@ open class MyTBA {
         return request
     }
 
-    func callApi<T: MyTBAResponse>(method: String, bodyData: Data? = nil) async throws -> T {
-        let request = try await createRequest(method, bodyData)
+    func callApi<T: MyTBAResponse>(
+        method: String,
+        bodyData: Data? = nil,
+        headers: [String: String] = [:]
+    ) async throws -> T {
+        var request = try await createRequest(method, bodyData)
+        for (field, value) in headers {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
         let (data, response) = try await urlSession.data(for: request)
 
         if let http = response as? HTTPURLResponse, http.statusCode == 500 {

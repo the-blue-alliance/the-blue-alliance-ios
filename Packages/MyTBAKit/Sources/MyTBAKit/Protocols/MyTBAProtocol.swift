@@ -13,6 +13,7 @@ public protocol MyTBAProtocol: AnyObject {
         favorite: Bool,
         notifications: [NotificationType]
     ) async throws -> MyTBAPreferencesMessageResponse
+    func deleteAccount() async throws -> MyTBABaseResponse
 }
 
 extension MyTBA: MyTBAProtocol {}

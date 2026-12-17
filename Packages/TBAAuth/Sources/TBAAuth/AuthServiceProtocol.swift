@@ -15,6 +15,9 @@ public protocol AuthServiceProtocol: AnyObject {
     ) async throws
     func signOut() throws
 
+    /// Only works while signed in, so call it before deleting the account.
+    func revokeProviderAccess(presenting viewController: UIViewController) async throws
+
     /// Returns whether a session was established.
     @discardableResult func restorePreviousSignIn() async -> Bool
 

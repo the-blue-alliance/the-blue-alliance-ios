@@ -28,7 +28,8 @@ struct MyTBATests {
             uuid: "abcd123",
             deviceName: "My Device",
             fidProvider: MockFIDProvider(),
-            idTokenProvider: MockIDTokenProvider()
+            idTokenProvider: MockIDTokenProvider(),
+            appCheckTokenProvider: MockAppCheckTokenProvider()
         )
         #expect(subject.uuid == "abcd123")
         #expect(subject.deviceName == "My Device")

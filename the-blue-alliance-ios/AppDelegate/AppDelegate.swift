@@ -1,4 +1,5 @@
 import FirebaseAnalytics
+import FirebaseAppCheck
 import FirebaseCore
 import FirebaseCrashlytics
 import FirebaseInstallations
@@ -34,7 +35,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         uuid: UIDevice.current.identifierForVendor!.uuidString,
         deviceName: UIDevice.current.name,
         fidProvider: FirebaseFIDProvider(),
-        idTokenProvider: idTokenProvider
+        idTokenProvider: idTokenProvider,
+        appCheckTokenProvider: FirebaseAppCheckTokenProvider()
     )
     lazy var pushService: PushService = PushService(
         reporter: reporter,
@@ -140,6 +142,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 private extension AppDelegate {
 
     func configureFirebase() {
+        #if targetEnvironment(simulator)
+            AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+        #else
+            AppCheck.setAppCheckProviderFactory(AppAttestProviderFactory())
+        #endif
         FirebaseApp.configure()
         #if DEBUG
             Analytics.setAnalyticsCollectionEnabled(false)
@@ -239,6 +246,16 @@ private final class FirebaseFIDProvider: FIDProvider {
 
     func fid() async throws -> String {
         try await Installations.installations().installationID()
+    }
+
+}
+
+// MARK: - AppCheckTokenProvider
+
+private final class FirebaseAppCheckTokenProvider: AppCheckTokenProvider {
+
+    func appCheckToken() async throws -> String {
+        try await AppCheck.appCheck().limitedUseToken().token
     }
 
 }

@@ -4,6 +4,7 @@ public enum AuthError: LocalizedError, Equatable, Sendable {
     case canceled
     case unsupportedProvider(AuthProviderKind)
     case missingIDToken(AuthProviderKind)
+    case missingAuthorizationCode(AuthProviderKind)
     case unexpectedCredentialType
     case noPresentationAnchor
     case nonceGenerationFailed(OSStatus)
@@ -16,6 +17,8 @@ public enum AuthError: LocalizedError, Equatable, Sendable {
             return "Signing in with \(kind.rawValue) isn't supported."
         case .missingIDToken(let kind):
             return "\(kind.rawValue) didn't return an ID token."
+        case .missingAuthorizationCode(let kind):
+            return "\(kind.rawValue) didn't return an authorization code."
         case .unexpectedCredentialType:
             return "Received an unexpected credential type."
         case .noPresentationAnchor:

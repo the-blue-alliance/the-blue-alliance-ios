@@ -31,6 +31,7 @@ final class MockAuthService: AuthServiceProtocol {
     var currentProviderKind: AuthProviderKind?
     var signInError: (any Error)?
     var signOutError: (any Error)?
+    var revokeError: (any Error)?
     var restoreResult: Bool = false
 
     private(set) var signInKinds: [AuthProviderKind] = []
@@ -63,6 +64,13 @@ final class MockAuthService: AuthServiceProtocol {
             throw signOutError
         }
         isSignedIn = false
+    }
+
+    func revokeProviderAccess(presenting viewController: UIViewController) async throws {
+        callLog.append("auth.revokeProviderAccess")
+        if let revokeError {
+            throw revokeError
+        }
     }
 
     func restorePreviousSignIn() async -> Bool {
@@ -115,6 +123,7 @@ final class MockSessionMyTBA: MyTBAProtocol {
 
     let callLog: CallLog
     var unregisterError: (any Error)?
+    var deleteAccountError: (any Error)?
     var holdsRegister = false
     private(set) var unregisterCallCount = 0
     private(set) var registerCallCount = 0
@@ -136,6 +145,14 @@ final class MockSessionMyTBA: MyTBAProtocol {
         unregisterCallCount += 1
         if let unregisterError {
             throw unregisterError
+        }
+        return try Self.baseResponse()
+    }
+
+    func deleteAccount() async throws -> MyTBABaseResponse {
+        callLog.append("myTBA.deleteAccount")
+        if let deleteAccountError {
+            throw deleteAccountError
         }
         return try Self.baseResponse()
     }

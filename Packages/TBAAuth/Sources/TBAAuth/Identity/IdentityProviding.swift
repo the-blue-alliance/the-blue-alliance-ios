@@ -12,6 +12,9 @@ protocol IdentityProviding: AnyObject {
     /// `nil` means there was nothing to restore, which isn't an error.
     func restoreCredential() async throws -> AuthCredential?
 
+    /// `nil` means Firebase has nothing to revoke for this provider.
+    func revocationCode(presenting viewController: UIViewController) async throws -> String?
+
     func signOut()
 
     func handle(_ url: URL) -> Bool
@@ -19,5 +22,6 @@ protocol IdentityProviding: AnyObject {
 
 extension IdentityProviding {
     func restoreCredential() async throws -> AuthCredential? { nil }
+    func revocationCode(presenting viewController: UIViewController) async throws -> String? { nil }
     func handle(_ url: URL) -> Bool { false }
 }
