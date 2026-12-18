@@ -5,6 +5,15 @@ import UIKit
 
 @testable import The_Blue_Alliance
 
+private final class StubTeamsViewController: TeamsListViewController<TeamSimple>, TeamsList {
+
+    var stubbedTeams: [TeamSimple] = []
+
+    func loadTeams() async throws -> [TeamSimple] {
+        stubbedTeams
+    }
+}
+
 @MainActor
 struct TeamsListViewControllerTests {
 
@@ -23,23 +32,22 @@ struct TeamsListViewControllerTests {
         )
     }
 
-    private static func makeController() -> TeamsViewController {
+    private static func makeController() -> StubTeamsViewController {
         makeController(teams: [
             team(254, "The Cheesy Poofs"), team(2590, "Nemesis"), team(1114, "Simbotics"),
         ])
     }
 
-    private static func makeController(teams: [TeamSimple]) -> TeamsViewController {
-        let api = MockTBAAPI()
-        api.teams = teams
-        let controller = TeamsViewController(dependencies: .mock(api: api))
+    private static func makeController(teams: [TeamSimple]) -> StubTeamsViewController {
+        let controller = StubTeamsViewController(dependencies: .mock())
+        controller.stubbedTeams = teams
         controller.loadViewIfNeeded()
         return controller
     }
 
     /// The search filter runs off the main actor, so results land a tick later.
     private static func waitForTeams(
-        _ controller: TeamsViewController,
+        _ controller: StubTeamsViewController,
         count: Int
     ) async -> [Int] {
         for _ in 0..<200 where controller.teams.count != count {
@@ -127,7 +135,6 @@ struct TeamsListViewControllerTests {
 
     @Test func everyTeamListShowsTheFilter() {
         let dependencies = Dependencies.mock()
-        let teams = TeamsContainerViewController(dependencies: dependencies).teamsViewController
         let eventTeams = EventTeamsViewController(eventKey: "2026casj", dependencies: dependencies)
         let districtTeams = DistrictTeamsViewController(
             districtKey: "2026fim",
@@ -135,7 +142,6 @@ struct TeamsListViewControllerTests {
             dependencies: dependencies
         )
         let lists: [(list: TBATableViewController, searchBar: UISearchBar)] = [
-            (teams, teams.searchBar),
             (eventTeams, eventTeams.searchBar),
             (districtTeams, districtTeams.searchBar),
         ]

@@ -4,6 +4,7 @@ What's new since 3.6.0 (12):
 - Districts has a Regional Advancement row for 2025 and later, with the regional Championship pool rankings and a page for each team's points and Championship qualification. Regional events show Regional Pool Points
 - Team Info shows a team's district rank and points, or its regional pool rank and Championship qualification
 - Tapping an alliance selection, awards, schedule updated, or competition level starting notification opens the right screen. Before, only match notifications did
+- Settings is its own tab again, and the Teams list is gone. Use Search to find a team
 - You can delete your account at the bottom of Settings. There's also a link to the privacy policy
 - The app asks for notification permission when it's missing, like after a reinstall. While notifications are off, the Subscriptions tab shows a banner
 - Teams and events have a Match Video Added notification. It replaces Media Posted and Final Results, which TBA never sent
@@ -22,4 +23,4 @@ Please poke at:
 - Tap any notification you get. If you follow the event, it should open that event's Alliances, Awards, or Matches. If you follow the team, alliance selection and awards should open Team @ Event
 - Turn off notifications for the app in iOS Settings, then check the banner in myTBA → Subscriptions takes you there to turn them back on
 - Scroll around in light mode: the bar at the top should stay blue
-- More → Settings → Delete Account: this permanently deletes your TBA account, so only go through with it on a spare one. Google and Apple accounts both need testing. Otherwise, tap Cancel and check you're still signed in
+- Settings → Delete Account: this permanently deletes your TBA account, so only go through with it on a spare one. Google and Apple accounts both need testing. Otherwise, tap Cancel and check you're still signed in

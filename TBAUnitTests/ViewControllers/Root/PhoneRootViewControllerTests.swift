@@ -20,7 +20,7 @@ struct PhoneRootViewControllerTests {
         let root = Self.makeRoot()
         #expect(
             root.tabs.dropLast().map(\.identifier) == [
-                "tab.events", "tab.districts", "tab.mytba", "tab.more",
+                "tab.events", "tab.districts", "tab.mytba", "tab.settings",
             ]
         )
         #expect(root.tabs.last is UISearchTab)
@@ -54,7 +54,7 @@ struct PhoneRootViewControllerTests {
     }
 
     @Test func everySectionIsReachable() {
-        #expect(Set(RootType.tabs + RootType.moreItems) == Set(RootType.allCases))
+        #expect(Set(RootType.tabs) == Set(RootType.allCases))
     }
 
 }
