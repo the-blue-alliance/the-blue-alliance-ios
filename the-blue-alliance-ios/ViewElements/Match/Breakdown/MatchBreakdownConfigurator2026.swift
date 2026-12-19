@@ -123,7 +123,7 @@ struct MatchBreakdownConfigurator2026: MatchBreakdownConfigurator {
         )
         // RP
         rows.append(
-            boolImageRow(title: "Engergized Bonus", key: "energizedAchieved", red: red, blue: blue)
+            boolImageRow(title: "Energized Bonus", key: "energizedAchieved", red: red, blue: blue)
         )
         rows.append(
             boolImageRow(
