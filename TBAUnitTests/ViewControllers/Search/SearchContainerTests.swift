@@ -37,4 +37,33 @@ struct SearchContainerTests {
         #expect(navigationItem.preferredSearchBarPlacement == .automatic)
     }
 
+    @Test func navigationBarHidesWhereTheTabBarHoldsTheSearchField() {
+        let harness = Harness()
+        harness.container.traitOverrides.userInterfaceIdiom = .phone
+
+        harness.container.viewWillAppear(false)
+
+        #expect(harness.container.navigationController?.isNavigationBarHidden == true)
+    }
+
+    @Test func navigationBarHidesOnIPadAtCompactWidth() {
+        let harness = Harness()
+        harness.container.traitOverrides.userInterfaceIdiom = .pad
+        harness.container.traitOverrides.horizontalSizeClass = .compact
+
+        harness.container.viewWillAppear(false)
+
+        #expect(harness.container.navigationController?.isNavigationBarHidden == true)
+    }
+
+    @Test func navigationBarStaysOnIPadAtRegularWidthToHoldTheSearchField() {
+        let harness = Harness()
+        harness.container.traitOverrides.userInterfaceIdiom = .pad
+        harness.container.traitOverrides.horizontalSizeClass = .regular
+
+        harness.container.viewWillAppear(false)
+
+        #expect(harness.container.navigationController?.isNavigationBarHidden == false)
+    }
+
 }

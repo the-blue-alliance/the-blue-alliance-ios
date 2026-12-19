@@ -43,11 +43,18 @@ class SearchContainerViewController: ContainerViewController {
         definesPresentationContext = true
     }
 
-    // Search has no title and its field sits in the tab bar, so the navigation bar would only be
+    // The tab bar holds the search field only when it sits at the bottom. At regular width on
+    // iPad the field is in the navigation bar.
+    private var searchFieldIsInTabBar: Bool {
+        traitCollection.userInterfaceIdiom == .phone
+            || traitCollection.horizontalSizeClass == .compact
+    }
+
+    // Search has no title, so with its field in the tab bar the navigation bar would only be
     // an empty band. Hiding it before the tab shows keeps search activation from collapsing it.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: animated)
+        navigationController?.setNavigationBarHidden(searchFieldIsInTabBar, animated: animated)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
