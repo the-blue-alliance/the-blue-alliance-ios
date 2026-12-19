@@ -52,15 +52,34 @@ anyone.
 
 ## Updating Screenshots
 
-Screenshots are managed in App Store Connect — upload them there. `skip_screenshots(true)` is set in the
-[`Deliverfile`](https://github.com/the-blue-alliance/the-blue-alliance-ios/blob/main/fastlane/Deliverfile),
-so releases leave the live screenshots alone.
+The App Store screenshots live in `fastlane/screenshots/en-US`, and the `app_store` lane uploads them with every
+release. `overwrite_screenshots(true)` in the
+[`Deliverfile`](https://github.com/the-blue-alliance/the-blue-alliance-ios/blob/main/fastlane/Deliverfile)
+clears the listing first, so the listing always matches the folder.
 
-`fastlane/screenshots` is therefore no longer a release input. It still holds the 2020-era
-set (pre-2021 device classes: `iphone58`, `iphone65`, `iphone6Plus`), kept only as a
-record. If you ever want the repo to drive screenshots again, refresh that directory
-*before* removing `skip_screenshots`, or a release will overwrite the live listing with
-five-year-old images.
+There are three sets of ten. Apple scales them down for smaller devices.
+
+| Files | Size | Made from |
+|---|---|---|
+| `iphone69-*.jpg` | 1320x2868 | iPhone 18 Pro Max capture |
+| `iphone61-*.jpg` | 1206x2622 | the same iPhone capture |
+| `ipad13-*.jpg` | 2064x2752 | iPad Pro 13-inch capture, portrait |
+
+To refresh them:
+
+1. Boot both simulators in light appearance and set the status bar:
+
+    ```
+    xcrun simctl status_bar booted override --time "9:41" --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4
+    ```
+
+2. Capture each screen with `xcrun simctl io <device> screenshot <file>`. Name the files `iphone-events.png`,
+   `ipad-events.png` and so on, after the names in the list at the top of
+   [`scripts/app-store-screenshots.swift`](https://github.com/the-blue-alliance/the-blue-alliance-ios/blob/main/scripts/app-store-screenshots.swift).
+   That list also sets the order and the captions.
+3. Run `make screenshots CAPTURES=<folder of captures>`. It adds the captions and replaces all three sets in
+   `fastlane/screenshots/en-US`.
+4. Commit the new files. The next App Store release uploads them.
 
 ## Ship a TestFlight Build
 

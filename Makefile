@@ -24,12 +24,13 @@ package_test = rm -rf "$(RESULTS)/$(1).xcresult" && cd "$(ROOT)/Packages/$(1)" &
 
 .PHONY: help format lint lint-format lint-deps test test-app test-packages \
 	test-mytbakit test-tbautils test-tbaapi test-tbaauth \
-	summary new-version secrets icons clean
+	summary new-version secrets icons screenshots clean
 
 help: ## Show this help
 	@grep -hE '^[a-z][a-z-]*:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/|/' \
 		| awk -F'|' '{ printf "  %-15s %s\n", $$1, $$2 }'
 	@echo "  new-version     Bump the version. Usage: make new-version BUMP=patch"
+	@echo "  screenshots     Caption the App Store screenshots. Usage: make screenshots CAPTURES=<folder>"
 
 format: ## Format Swift files with swift-format
 	./scripts/swift-format.sh --fix
@@ -96,6 +97,13 @@ secrets: ## Create Secrets.plist if absent, then write the TBA_API_KEY env var i
 
 icons: ## Regenerate the app icon preview assets
 	./scripts/generate-app-icon-previews.sh --force
+
+screenshots:
+	@test -n "$(CAPTURES)" || { echo "Usage: make screenshots CAPTURES=<folder of raw captures>"; exit 1; }
+	@mkdir -p "$(ROOT)/build"
+	xcrun --sdk macosx swiftc -O scripts/app-store-screenshots.swift -o "$(ROOT)/build/app-store-screenshots"
+	rm -f fastlane/screenshots/en-US/*.jpg
+	"$(ROOT)/build/app-store-screenshots" "$(CAPTURES)" fastlane/screenshots/en-US
 
 clean: ## Remove build and test output
 	rm -rf "$(DERIVED)" "$(RESULTS)" "$(ROOT)/build"
