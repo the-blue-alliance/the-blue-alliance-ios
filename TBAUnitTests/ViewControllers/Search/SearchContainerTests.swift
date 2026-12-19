@@ -37,33 +37,15 @@ struct SearchContainerTests {
         #expect(navigationItem.preferredSearchBarPlacement == .integratedCentered)
     }
 
-    @Test func navigationBarHidesWhereTheTabBarHoldsTheSearchField() {
+    @Test func navigationBarStaysUpWhileSearching() {
         let harness = Harness()
-        harness.container.traitOverrides.userInterfaceIdiom = .phone
+        let searchController = harness.container.navigationItem.searchController
 
         harness.container.viewWillAppear(false)
 
-        #expect(harness.container.navigationController?.isNavigationBarHidden == true)
-    }
-
-    @Test func navigationBarHidesOnIPadAtCompactWidth() {
-        let harness = Harness()
-        harness.container.traitOverrides.userInterfaceIdiom = .pad
-        harness.container.traitOverrides.horizontalSizeClass = .compact
-
-        harness.container.viewWillAppear(false)
-
-        #expect(harness.container.navigationController?.isNavigationBarHidden == true)
-    }
-
-    @Test func navigationBarStaysOnIPadAtRegularWidthToHoldTheSearchField() {
-        let harness = Harness()
-        harness.container.traitOverrides.userInterfaceIdiom = .pad
-        harness.container.traitOverrides.horizontalSizeClass = .regular
-
-        harness.container.viewWillAppear(false)
-
+        #expect(searchController?.hidesNavigationBarDuringPresentation == false)
         #expect(harness.container.navigationController?.isNavigationBarHidden == false)
+        #expect(harness.container.navigationTitle == "Search")
     }
 
 }
