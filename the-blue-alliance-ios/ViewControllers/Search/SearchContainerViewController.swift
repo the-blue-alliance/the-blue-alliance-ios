@@ -40,6 +40,7 @@ class SearchContainerViewController: ContainerViewController {
         super.viewDidLoad()
 
         navigationItem.searchController = searchController
+        navigationItem.preferredSearchBarPlacement = .integratedCentered
         definesPresentationContext = true
     }
 
