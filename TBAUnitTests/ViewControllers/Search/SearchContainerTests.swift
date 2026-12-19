@@ -27,14 +27,25 @@ struct SearchContainerTests {
         }
     }
 
-    @Test func searchFieldIsLeftToTheSearchTabAndResultsShowInPlace() {
+    @Test func searchFieldIsCenteredOnIPadAndResultsShowInPlace() {
         let harness = Harness()
         let navigationItem = harness.container.navigationItem
 
         let searchController = try? #require(navigationItem.searchController)
         #expect(searchController?.searchResultsController == nil)
         #expect(searchController?.searchResultsUpdater is SearchViewController)
-        #expect(navigationItem.preferredSearchBarPlacement == .automatic)
+        #expect(navigationItem.preferredSearchBarPlacement == .integratedCentered)
+    }
+
+    @Test func navigationBarStaysUpWhileSearching() {
+        let harness = Harness()
+        let searchController = harness.container.navigationItem.searchController
+
+        harness.container.viewWillAppear(false)
+
+        #expect(searchController?.hidesNavigationBarDuringPresentation == false)
+        #expect(harness.container.navigationController?.isNavigationBarHidden == false)
+        #expect(harness.container.navigationTitle == "Search")
     }
 
 }
